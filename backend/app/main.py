@@ -1,9 +1,11 @@
 """CreditLens FastAPI application."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pathlib import Path
 
 from .services.model_loader import ModelLoader
+from .schemas.score import ScoreRequest, ScoreResponse
+from .services.scoring import ScoringService
 
 app = FastAPI(
     title="CreditLens API",
@@ -13,6 +15,7 @@ app = FastAPI(
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
+scoring_service = ScoringService(model_loader)
 
 
 @app.on_event("startup")
@@ -25,3 +28,18 @@ def load_verified_models() -> None:
 def health() -> dict[str, str]:
     """Report API availability without loading applicant data or models."""
     return {"status": "ok", "service": "creditlens-api"}
+
+
+@app.post(
+    "/score",
+    response_model=ScoreResponse,
+    name="score",
+    summary="Score an applicant's credit risk",
+    description="Accepts an applicant's data and returns a credit risk score.",
+)
+def score(request: ScoreRequest) -> ScoreResponse:
+    """Return an aggregate calibrated default probability for one applicant."""
+    try:
+        return scoring_service.score(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
