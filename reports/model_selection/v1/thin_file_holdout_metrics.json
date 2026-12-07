@@ -1,0 +1,46 @@
+{
+  "created_at_utc": "2026-12-07T08:17:07.577639+00:00",
+  "variant": "thin_file",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "random_seed": 42,
+  "train_row_count": 246008,
+  "holdout_row_count": 61503,
+  "excluded_features": [
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_3"
+  ],
+  "selected_parameters": {
+    "classifier__max_depth": 7
+  },
+  "fit_seconds": 110.02100729994709,
+  "threshold": 0.5,
+  "holdout_used_only_for_final_evaluation": true,
+  "metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9191909337755881,
+    "precision": 0.2222222222222222,
+    "recall": 0.0004028197381671702,
+    "f1": 0.0008041817450743868,
+    "roc_auc": 0.7035243894997125,
+    "pr_auc_average_precision": 0.18400511076155768,
+    "brier_score": 0.07059057251685606,
+    "ks_statistic": 0.2999593247393753,
+    "confusion_matrix_labels": [
+      0,
+      1
+    ],
+    "confusion_matrix": [
+      [
+        56531,
+        7
+      ],
+      [
+        4963,
+        2
+      ]
+    ]
+  }
+}

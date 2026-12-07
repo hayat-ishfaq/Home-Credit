@@ -1,0 +1,29 @@
+{
+  "created_at_utc": "2026-12-07T07:30:14.992005+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "random_seed": 42,
+  "split_random_seed": 42,
+  "cv_strategy": "StratifiedKFold",
+  "cv_splits": 3,
+  "tuning_candidates_per_model": 3,
+  "selection_metric": "average_precision",
+  "reported_metrics": [
+    "average_precision",
+    "roc_auc",
+    "accuracy",
+    "precision",
+    "recall",
+    "f1",
+    "brier_score"
+  ],
+  "train_row_count": 246008,
+  "holdout_row_count": 61503,
+  "holdout_used_for_model_selection": false,
+  "model_artifacts_saved": false,
+  "scikit_learn_version": "1.7.2",
+  "lightgbm_version": "4.7.0",
+  "xgboost_version": "3.4.1",
+  "results_file": "training_cv_results.csv"
+}

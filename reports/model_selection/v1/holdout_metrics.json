@@ -1,0 +1,85 @@
+{
+  "created_at_utc": "2026-12-07T07:53:42.120586+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "split_random_seed": 42,
+  "cv_random_seed": 42,
+  "holdout_row_count": 61503,
+  "holdout_target_counts": {
+    "0": 56538,
+    "1": 4965
+  },
+  "evaluation_threshold": 0.5,
+  "holdout_used_only_for_final_evaluation": true,
+  "scikit_learn_version": "1.7.2",
+  "xgboost_version": "3.4.1",
+  "models": [
+    {
+      "model": "logistic_regression",
+      "selected_parameters": {
+        "classifier__C": 0.1
+      },
+      "fit_seconds": 106.72553730005166,
+      "prediction_seconds": 2.2658955000224523,
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9196299367510528,
+        "precision": 0.61,
+        "recall": 0.012286002014098692,
+        "f1": 0.024086870681145112,
+        "roc_auc": 0.7504854580599697,
+        "pr_auc_average_precision": 0.23553174193536777,
+        "brier_score": 0.06821031624063834,
+        "ks_statistic": 0.3701894477515804,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56499,
+            39
+          ],
+          [
+            4904,
+            61
+          ]
+        ]
+      }
+    },
+    {
+      "model": "xgboost",
+      "selected_parameters": {
+        "classifier__max_depth": 5
+      },
+      "fit_seconds": 97.17991780000739,
+      "prediction_seconds": 3.6135569000034593,
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9200526803570558,
+        "precision": 0.6818181818181818,
+        "recall": 0.01812688821752266,
+        "f1": 0.03531489111241907,
+        "roc_auc": 0.7589158796210355,
+        "pr_auc_average_precision": 0.25121785932080953,
+        "brier_score": 0.06755291558209874,
+        "ks_statistic": 0.38569934356370644,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56496,
+            42
+          ],
+          [
+            4875,
+            90
+          ]
+        ]
+      }
+    }
+  ]
+}

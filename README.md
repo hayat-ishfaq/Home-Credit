@@ -1,0 +1,105 @@
+# CreditLens
+
+CreditLens is a research and demonstration project for Home Credit default-risk
+prediction. It combines a reproducible machine-learning pipeline with a web
+platform that presents calibrated risk estimates and plain-language reasons.
+
+> **Decision support only.** This project uses public competition data. Do not
+> enter real personal information or use its outputs for real lending decisions.
+
+## Project status
+
+Planning documents are in `docs/`. Dataset intake, application-table EDA,
+leakage-safe model comparison, holdout evaluation, and standard/thin-file model
+artifacts are complete. Calibration, threshold analysis, and web application
+work remain pending; see [docs/Progress.md](docs/Progress.md) for blockers and
+the current ticket status.
+
+## Data
+
+Place the unmodified Home Credit Default Risk competition files under `data/`;
+the `data/` directory is excluded from Git.
+The uploaded tables have been validated: `application_train.csv` has 307,511
+rows and 122 columns, including `TARGET`; `application_test.csv` has 48,744
+rows and 121 columns and does not include `TARGET`. The training-table column
+inventory, observed types, missingness and paraphrased descriptions are in
+[docs/data_dictionary.csv](docs/data_dictionary.csv).
+The EDA notebook is [notebooks/01_application_eda.ipynb](notebooks/01_application_eda.ipynb);
+its derived summaries and figures are saved under `reports/eda/`. The notebook
+uses the labeled training table only.
+
+Dataset shape, target and data quality checks are recorded in
+[docs/Progress.md](docs/Progress.md).
+
+Column descriptions were paraphrased from Home Credit's competition
+description file. The uploaded files did not include that file, so the public
+copy was consulted at a [pinned source revision](https://raw.githubusercontent.com/giulianoojeda/CreditRiskScore/d0ba20e2d4b536b8d6de737ff7d8b222b7bb9ec4/dataset/HomeCredit_columns_description.csv).
+
+## Setup and run
+
+From the project root, install the pinned Python dependencies and create the
+reproducible stratified split:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m src.ml.splits
+python -m src.ml.model_selection
+python -m src.ml.model_evaluation
+python -m src.ml.model_artifacts
+python -m src.ml.thin_file
+python -m src.ml.calibration
+python -m unittest discover -s tests -v
+```
+
+The split indices and provenance metadata are written to
+`reports/splits/v1/`. Preprocessing is built as a scikit-learn pipeline; fit it
+only on the training indices and transform the holdout only for final
+evaluation. `src.ml.model_selection` compares logistic regression, LightGBM
+and XGBoost with the same three-candidate, three-fold stratified CV budget
+inside the training split; it does not use or score the holdout.
+`src.ml.model_evaluation` fits logistic regression and XGBoost on training
+rows and saves aggregate holdout metrics and confusion matrices.
+`src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata
+and a SHA-256 manifest, then verifies a reloaded copy against a fixed probe.
+If a thin-file artifact already exists, the script preserves it only when its
+source/split provenance and checksum are verified; otherwise it stops with an
+error instead of silently replacing the shared manifest or metadata.
+`src.ml.thin_file` tunes and evaluates XGBoost without the three EXT_SOURCE
+features, compares it with the standard model, and adds the thin-file artifact.
+`src.ml.calibration` applies Platt/sigmoid calibration to both XGBoost variants
+using out-of-fold predictions from the training partition only; it evaluates
+the untouched holdout once and saves aggregate Brier scores and calibration
+curves under `reports/calibration/v1/`.
+These scripts save no applicant-level predictions.
+
+## Model files
+
+Only project-built model artifacts should be loaded. Never use a model file
+from an untrusted source. Model files, shared metadata and checksums are saved
+under `models/v1/`; the active pipelines are calibrated by the CL-017 script.
+The evaluation summaries are in `reports/model_selection/v1/`.
+
+## Research using the Home Credit dataset
+
+These papers describe work using the Home Credit data:
+
+1. Z. Qiu, Y. Li, P. Ni, and G. Li, "Credit Risk Scoring Analysis Based on
+   Machine Learning Models," 2019 6th International Conference on Information
+   Science and Control Engineering (ICISCE), pp. 220-224, 2019.
+   [doi:10.1109/ICISCE48695.2019.00052](https://doi.org/10.1109/ICISCE48695.2019.00052).
+   Its abstract identifies the Kaggle Home Credit Default Risk dataset.
+2. H. Mahmudi, R. Bhargava, and R. K. K. Das, "Evaluation of Gradient Boosting
+   Algorithms on Balanced Home Credit Default Risk," 2022 International
+   Conference on Trends in Quantum Computing and Emerging Business Technologies,
+   pp. 1-6, 2022.
+   [doi:10.1109/TQCEBT54229.2022.10041584](https://doi.org/10.1109/TQCEBT54229.2022.10041584).
+3. S. Yang, Z. Huang, W. Xiao, and X. Shen, "Interpretable Credit Default
+   Prediction with Ensemble Learning and SHAP," arXiv:2505.20815, 2025.
+   [arXiv:2505.20815](https://arxiv.org/abs/2505.20815).
+   The paper's abstract identifies the Home Credit dataset.
+
+The bibliographic records and abstracts were checked using Crossref, OpenAlex
+and arXiv. Google Scholar search results could not be retrieved in this session;
+CL-004 is not complete until that check is confirmed and the citations are added
+to the paper draft. These references establish prior use of the dataset, not
+the local files' row or column counts; those will be checked in CL-002.

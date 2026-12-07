@@ -1,0 +1,14 @@
+{
+  "source_file": "data/application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "analysis_timestamp_utc": "2026-12-07T06:54:28.830906+00:00",
+  "random_seed": null,
+  "rows": 307511,
+  "columns": 122,
+  "positive_target_rate": 0.08072881945686496,
+  "days_employed_sentinel_count": 55374,
+  "python": "3.13.7",
+  "pandas": "3.1.1",
+  "numpy": "2.3.5",
+  "matplotlib": "3.10.8"
+}
