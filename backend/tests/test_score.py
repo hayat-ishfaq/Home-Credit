@@ -42,6 +42,9 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertIn(payload["variant"], {"standard", "thin_file"})
         self.assertGreaterEqual(payload["default_probability"], 0.0)
         self.assertLessEqual(payload["default_probability"], 1.0)
+        self.assertLessEqual(len(payload["reasons"]), 5)
+        for reason in payload["reasons"]:
+            self.assertIn(reason["effect"], {"increases_risk", "decreases_risk"})
 
 
 if __name__ == "__main__":
