@@ -6,6 +6,7 @@ from sklearn.datasets import make_classification
 from sklearn.linear_model import LogisticRegression
 
 from src.ml.calibration import calibration_curve_points, fit_calibrated_classifier
+from src.ml.thresholds import optimal_cost_threshold, threshold_metrics
 
 
 class CalibrationTests(unittest.TestCase):
@@ -59,6 +60,38 @@ class CalibrationTests(unittest.TestCase):
         calibrated_probabilities = calibrated.predict_proba(X_train)[:, 1]
         self.assertTrue(np.isfinite(calibrated_probabilities).all())
         self.assertTrue(((calibrated_probabilities >= 0) & (calibrated_probabilities <= 1)).all())
+
+
+class ThresholdTests(unittest.TestCase):
+    def test_threshold_metrics_apply_asymmetric_costs(self):
+        labels = np.array([0, 0, 1, 1])
+        probabilities = np.array([0.1, 0.8, 0.4, 0.9])
+
+        metrics = threshold_metrics(
+            labels,
+            probabilities,
+            threshold=0.5,
+            false_positive_cost=2.0,
+            false_negative_cost=5.0,
+        )
+
+        self.assertEqual(metrics["confusion_matrix"], [[1, 1], [1, 1]])
+        self.assertEqual(metrics["total_cost"], 7.0)
+        self.assertEqual(metrics["expected_cost_per_applicant"], 1.75)
+
+    def test_optimal_cost_threshold_is_selected_from_probability_cut_points(self):
+        labels = np.array([0, 0, 1, 1])
+        probabilities = np.array([0.1, 0.2, 0.8, 0.9])
+
+        selected = optimal_cost_threshold(
+            labels,
+            probabilities,
+            false_positive_cost=1.0,
+            false_negative_cost=5.0,
+        )
+
+        self.assertEqual(selected["confusion_matrix"], [[2, 0], [0, 2]])
+        self.assertEqual(selected["expected_cost_per_applicant"], 0.0)
 
 
 if __name__ == "__main__":

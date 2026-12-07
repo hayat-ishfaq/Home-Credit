@@ -151,6 +151,44 @@
       "cv_splits": 3,
       "holdout_metrics": {
         "threshold": 0.5,
+        "accuracy": 0.9190445994504333,
+        "precision": 0.4876760563380282,
+        "recall": 0.05579053373615307,
+        "f1": 0.10012651364540033,
+        "roc_auc": 0.7589158796210355,
+        "pr_auc_average_precision": 0.25121785932080953,
+        "brier_score": 0.06822143030772139,
+        "ks_statistic": 0.38569934356370644,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56247,
+            291
+          ],
+          [
+            4688,
+            277
+          ]
+        ]
+      },
+      "evaluation_threshold": 0.5,
+      "calibration": {
+        "method": "Platt scaling (sigmoid)",
+        "cv_strategy": "StratifiedKFold",
+        "cv_splits": 3,
+        "ensemble": false,
+        "fitted_on_training_partition_only": true,
+        "holdout_used_for_model_selection": false,
+        "brier_score_before": 0.06755291558209874,
+        "brier_score_after": 0.06822143030772139
+      },
+      "sha256": "f696d3813e2bfb9236e1d80d8209e26e8fbd1cd57e121805d5d77de86d96631c",
+      "reload_prediction_verified": true,
+      "uncalibrated_holdout_metrics": {
+        "threshold": 0.5,
         "accuracy": 0.9200526803570558,
         "precision": 0.6818181818181818,
         "recall": 0.01812688821752266,
@@ -174,10 +212,7 @@
           ]
         ]
       },
-      "evaluation_threshold": 0.5,
-      "calibration": "not applied; calibration is tracked in CL-017",
-      "sha256": "3a627cacb5b9ff64808d017b94245438d9c2f8c4ba5fe835a2b8e0f94a9b599d",
-      "reload_prediction_verified": true
+      "calibrated_at_utc": "2026-12-07T10:46:08.222841+00:00"
     },
     "thin_file": {
       "model": "xgboost",
@@ -316,6 +351,44 @@
       "cv_splits": 3,
       "holdout_metrics": {
         "threshold": 0.5,
+        "accuracy": 0.9185568183665838,
+        "precision": 0.3735632183908046,
+        "recall": 0.013091641490433032,
+        "f1": 0.025296750340533178,
+        "roc_auc": 0.7035243894997125,
+        "pr_auc_average_precision": 0.18400511076155768,
+        "brier_score": 0.07104790396940967,
+        "ks_statistic": 0.2999593247393753,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56429,
+            109
+          ],
+          [
+            4900,
+            65
+          ]
+        ]
+      },
+      "evaluation_threshold": 0.5,
+      "calibration": {
+        "method": "Platt scaling (sigmoid)",
+        "cv_strategy": "StratifiedKFold",
+        "cv_splits": 3,
+        "ensemble": false,
+        "fitted_on_training_partition_only": true,
+        "holdout_used_for_model_selection": false,
+        "brier_score_before": 0.07059057251685606,
+        "brier_score_after": 0.07104790396940967
+      },
+      "sha256": "87a9f98eef949fd0b0c408823b3207570dc1fdb204d46824fd374a006ff9ea4e",
+      "reload_prediction_verified": true,
+      "uncalibrated_holdout_metrics": {
+        "threshold": 0.5,
         "accuracy": 0.9191909337755881,
         "precision": 0.2222222222222222,
         "recall": 0.0004028197381671702,
@@ -339,11 +412,8 @@
           ]
         ]
       },
-      "evaluation_threshold": 0.5,
-      "calibration": "not applied; calibration is tracked in CL-017",
-      "sha256": "a29da238eab240d177798fc535fe9163f6188e29f3c1115c05a782cdcad0f54c",
-      "reload_prediction_verified": true
+      "calibrated_at_utc": "2026-12-07T10:46:08.222841+00:00"
     }
   },
-  "updated_at_utc": "2026-12-07T08:17:07.891608+00:00"
+  "updated_at_utc": "2026-12-07T10:46:08.222841+00:00"
 }

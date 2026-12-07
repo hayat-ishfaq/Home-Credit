@@ -48,6 +48,7 @@ python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
 python -m src.ml.calibration
+python -m src.ml.thresholds
 python -m unittest discover -s tests -v
 ```
 
@@ -70,6 +71,10 @@ features, compares it with the standard model, and adds the thin-file artifact.
 using out-of-fold predictions from the training partition only; it evaluates
 the untouched holdout once and saves aggregate Brier scores and calibration
 curves under `reports/calibration/v1/`.
+`src.ml.thresholds` evaluates calibrated standard and thin-file models on the
+untouched holdout at threshold 0.5 and at a configurable minimum-cost threshold.
+It reports aggregate confusion matrices and asymmetric FP/FN costs without
+saving applicant-level predictions.
 These scripts save no applicant-level predictions.
 
 ## Model files
