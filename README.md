@@ -11,8 +11,8 @@ platform that presents calibrated risk estimates and plain-language reasons.
 
 Planning documents are in `docs/`. Dataset intake, application-table EDA,
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
-artifacts are complete. Calibration, threshold analysis, and web application
-work remain pending; see [docs/Progress.md](docs/Progress.md) for blockers and
+artifacts are complete. Calibration and cost-threshold analysis are complete;
+web application work remains pending; see [docs/Progress.md](docs/Progress.md) for blockers and
 the current ticket status.
 
 ## Data

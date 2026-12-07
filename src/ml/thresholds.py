@@ -11,8 +11,12 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
-from .preprocessing import EXTERNAL_SCORE_COLUMNS, exclude_external_scores, prepare_features_target
-from .splits import sha256_file
+try:
+    from .preprocessing import exclude_external_scores, prepare_features_target
+    from .splits import sha256_file
+except ImportError:
+    from src.ml.preprocessing import exclude_external_scores, prepare_features_target
+    from src.ml.splits import sha256_file
 
 
 def threshold_metrics(
@@ -71,22 +75,44 @@ def optimal_cost_threshold(
     scores = np.asarray(probabilities, dtype=np.float64)
     if labels.shape != scores.shape:
         raise ValueError("Labels and probabilities must have the same shape.")
+    if not np.isfinite(scores).all() or ((scores < 0) | (scores > 1)).any():
+        raise ValueError("Probabilities must be finite values between 0 and 1.")
 
-    candidates = np.unique(np.concatenate(([0.0, 1.0], scores)))
-    rows = [
-        threshold_metrics(
-            labels,
-            scores,
-            float(candidate),
-            false_positive_cost,
-            false_negative_cost,
-        )
-        for candidate in candidates
-    ]
-    minimum = min(row["expected_cost_per_applicant"] for row in rows)
-    tied = [row for row in rows if np.isclose(row["expected_cost_per_applicant"], minimum, rtol=1e-12, atol=1e-12)]
-    selected = max(tied, key=lambda row: row["threshold"])
-    return selected
+    order = np.argsort(-scores, kind="stable")
+    sorted_labels = labels[order]
+    sorted_scores = scores[order]
+    negative_total = int((labels == 0).sum())
+    positive_total = int((labels == 1).sum())
+
+    fp = 0
+    fn = positive_total
+    minimum_cost = float("inf")
+    selected_threshold = 0.0
+
+    unique_indices = np.r_[np.where(sorted_scores[:-1] != sorted_scores[1:])[0], len(scores) - 1]
+    group_start = 0
+    for end_index in unique_indices:
+        group = sorted_labels[group_start : end_index + 1]
+        predicted_positives = int(len(group))
+        positive_predictions = int(group.sum())
+        fp += predicted_positives - positive_predictions
+        fn -= positive_predictions
+        tn = negative_total - fp
+        tp = positive_total - fn
+        cost = (fp * false_positive_cost + fn * false_negative_cost) / len(labels)
+        threshold = float(sorted_scores[end_index])
+        if cost < minimum_cost or (np.isclose(cost, minimum_cost) and threshold > selected_threshold):
+            minimum_cost = cost
+            selected_threshold = threshold
+        group_start = end_index + 1
+
+    return threshold_metrics(
+        labels,
+        scores,
+        selected_threshold,
+        false_positive_cost,
+        false_negative_cost,
+    )
 
 
 def run_threshold_analysis(project_root: Path, false_positive_cost: float = 1.0, false_negative_cost: float = 5.0) -> dict[str, Any]:

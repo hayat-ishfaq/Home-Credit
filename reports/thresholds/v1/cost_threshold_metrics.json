@@ -1,0 +1,127 @@
+{
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "holdout_rows": 61503,
+  "holdout_used_only_for_final_evaluation": true,
+  "false_positive_cost": 1.0,
+  "false_negative_cost": 5.0,
+  "cost_definition": "FP * false_positive_cost + FN * false_negative_cost",
+  "variants": {
+    "standard": {
+      "default_threshold": {
+        "threshold": 0.5,
+        "expected_cost_per_applicant": 0.3858510966944702,
+        "total_cost": 23731.0,
+        "false_positive_cost": 1.0,
+        "false_negative_cost": 5.0,
+        "precision": 0.4876760563380282,
+        "recall": 0.05579053373615307,
+        "f1": 0.10012651364540033,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56247,
+            291
+          ],
+          [
+            4688,
+            277
+          ]
+        ],
+        "tn": 56247,
+        "fp": 291,
+        "fn": 4688,
+        "tp": 277
+      },
+      "minimum_cost_threshold": {
+        "threshold": 0.13352021576892506,
+        "expected_cost_per_applicant": 0.3353169764076549,
+        "total_cost": 20623.0,
+        "false_positive_cost": 1.0,
+        "false_negative_cost": 5.0,
+        "precision": 0.27280994240678996,
+        "recall": 0.36253776435045315,
+        "f1": 0.3113378880913258,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            51740,
+            4798
+          ],
+          [
+            3165,
+            1800
+          ]
+        ],
+        "tn": 51740,
+        "fp": 4798,
+        "fn": 3165,
+        "tp": 1800
+      }
+    },
+    "thin_file": {
+      "default_threshold": {
+        "threshold": 0.5,
+        "expected_cost_per_applicant": 0.40012682308180086,
+        "total_cost": 24609.0,
+        "false_positive_cost": 1.0,
+        "false_negative_cost": 5.0,
+        "precision": 0.3735632183908046,
+        "recall": 0.013091641490433032,
+        "f1": 0.025296750340533178,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56429,
+            109
+          ],
+          [
+            4900,
+            65
+          ]
+        ],
+        "tn": 56429,
+        "fp": 109,
+        "fn": 4900,
+        "tp": 65
+      },
+      "minimum_cost_threshold": {
+        "threshold": 0.15161014355418653,
+        "expected_cost_per_applicant": 0.36820968082857747,
+        "total_cost": 22646.0,
+        "false_positive_cost": 1.0,
+        "false_negative_cost": 5.0,
+        "precision": 0.2419655815882231,
+        "recall": 0.2350453172205438,
+        "f1": 0.23845525132815693,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            52882,
+            3656
+          ],
+          [
+            3798,
+            1167
+          ]
+        ],
+        "tn": 52882,
+        "fp": 3656,
+        "fn": 3798,
+        "tp": 1167
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 7 December 2026  
 **Current phase:** E1 Modeling (Lab Core); CL-004 literature verification pending  
-**Overall completion:** 20 of 72 items (28%)
+**Overall completion:** 22 of 72 items (31%)
 
 ---
 
@@ -22,20 +22,20 @@ Track overall development of the Home Credit default-risk lab, research paper an
 |---|---|---|---|---|
 | Phase 0: Planning and documents | 11 | 14 | 79% | In progress |
 | E0: Setup and Data | 2 | 5 | 40% | In progress |
-| E1: Modeling (Lab Core) | 7 | 9 | 78% | In progress |
+| E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
 | E3: Backend and API | 0 | 10 | 0% | Not started |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **20** | **72** | **28%** | |
+| **Total** | **22** | **72** | **31%** | |
 
 ## Next actions
 
 1. CL-004: complete the P0 literature validation; Google Scholar verification remains unresolved.
-2. CL-017: calibrate probabilities after the remaining P0 blockers are handled.
-3. CL-018: perform cost-based threshold analysis after calibration.
+2. CL-020: begin leakage-safe benchmark experiments for the research extension.
+3. CL-027: define the final 10 to 15 application-form inputs after CL-025 dependencies.
 
 ## Checklists
 
@@ -73,8 +73,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-014** Compare models and justify the choice (P0, S)
 - [x] **CL-015** Save the best pipeline as .pkl with metadata (P0, S)
 - [x] **CL-016** Train the thin-file variant without EXT_SOURCE (P0, M)
-- [ ] **CL-017** Calibrate probabilities (P1, M)
-- [ ] **CL-018** Cost-based threshold analysis (P1, M)
+- [x] **CL-017** Calibrate probabilities (P1, M)
+- [x] **CL-018** Cost-based threshold analysis (P1, M)
 
 ### E2: Research Experiments
 
@@ -230,7 +230,21 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - Both artifacts were reloaded and reproduced their fixed-input probabilities exactly within 1e-12 tolerance. The standard and thin-file checksums were independently reverified.
 - Thin-file tuning used the same three XGBoost candidate depths and 3-fold CV budget, only on the saved training partition. Its selected configuration was `max_depth=7` (training CV average precision 0.17697, SD 0.00196; ROC-AUC 0.69574).
 - On the same holdout, standard XGBoost scored ROC-AUC 0.75892 and average precision 0.25122; thin-file scored ROC-AUC 0.70352 and average precision 0.18401. At threshold 0.5, standard recall/F1 were 0.01813/0.03531 versus 0.00040/0.00080 for thin-file. Confusion matrices are saved in the metric JSON/CSV outputs.
-- These are single-split results; the loss without external scores is observed on this split and is not a significance-tested generalization claim. Calibration remains pending CL-017.
+- These are single-split results; the loss without external scores is observed on this split and is not a significance-tested generalization claim. CL-017 and CL-018 calibration and threshold evidence is recorded below.
+
+## CL-017 Probability calibration (complete)
+
+- Applied 3-fold stratified sigmoid calibration to both calibrated XGBoost artifacts using 246,008 training rows only. The untouched 61,503-row holdout was used once for evaluation.
+- Standard XGBoost Brier score changed from 0.0675529 uncalibrated to 0.0682214 calibrated. Thin-file changed from 0.0705906 to 0.0710479.
+- Calibration curves and metrics are saved under `reports/calibration/v1/`; calibrated artifacts and SHA-256 checksums were reloaded and verified.
+- ROC-AUC and average precision are unchanged because calibration transforms probability values, not ranking.
+
+## CL-018 Cost-based threshold analysis (complete)
+
+- Evaluated both calibrated variants at threshold 0.5 and with an observed-score minimum-cost threshold using FN cost 5 and FP cost 1.
+- Standard XGBoost: threshold 0.5 cost 23,731 (0.385851/applicant); minimum-cost threshold 0.133520 cost 20,623 (0.335317/applicant), recall 0.362538 and F1 0.311338.
+- Thin-file XGBoost: threshold 0.5 cost 24,609 (0.400127/applicant); minimum-cost threshold 0.151610 cost 22,646 (0.368210/applicant), recall 0.235045 and F1 0.238455.
+- Results are aggregate holdout-only evidence and are saved under `reports/thresholds/v1/`; the selected costs are configurable assumptions, not real-world lending costs.
 
 ## Risks and blockers
 
@@ -261,7 +275,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - Three dataset-related research citations were added to README and `paper/references.bib`; Google Scholar confirmation and citation into the paper draft are still pending.
 - Kaggle CLI is not required: the provided local files were used and README documents manual placement under the Git-ignored `data/` directory.
 - Both application tables were validated; CL-002 and CL-003 are complete, with CL-004 literature verification pending.
-- CL-002 through CL-003 and CL-010 through CL-016 are complete. XGBoost is the selected and saved standard model; calibration and threshold analysis remain pending.
+- CL-002 through CL-003 and CL-010 through CL-018 are complete. XGBoost is the selected and saved standard model; sigmoid calibration and cost-threshold analysis are complete.
+- CL-017 used 246,008 training rows for 3-fold sigmoid calibration and one untouched 61,503-row holdout evaluation. CL-018 used FP cost 1 and FN cost 5; standard minimum-cost threshold 0.133520 and thin-file threshold 0.151610.
 - Training-only CV, the user's model selection, final holdout evaluation, and standard/thin-file artifact checks are complete. The model comparison is a single-split result and has not been significance-tested.
 - Corrected stale project-status notes and made rerunning the standard artifact saver preserve an integrity-checked thin-file artifact. All 14 unit tests pass, `pip check` is clean, and approximately 1.7 GB is free on C:.
 
