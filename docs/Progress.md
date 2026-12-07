@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 7 December 2026  
 **Current phase:** E1 Modeling (Lab Core); CL-004 literature verification pending  
-**Overall completion:** 22 of 72 items (31%)
+**Overall completion:** 24 of 72 items (33%)
 
 ---
 
@@ -24,12 +24,12 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 2 | 5 | 40% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
-| E3: Backend and API | 0 | 10 | 0% | Not started |
+| E3: Backend and API | 2 | 10 | 20% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **22** | **72** | **31%** | |
+| **Total** | **24** | **72** | **33%** | |
 
 ## Next actions
 
@@ -89,8 +89,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ### E3: Backend and API
 
-- [ ] **CL-030** FastAPI skeleton and health endpoint (P0, S)
-- [ ] **CL-031** Model loader with checksum verification (P0, M)
+- [x] **CL-030** FastAPI skeleton and health endpoint (P0, S)
+- [x] **CL-031** Model loader with checksum verification (P0, M)
 - [ ] **CL-032** POST /score with schema validation (P0, M)
 - [ ] **CL-033** Reason codes from SHAP (P0, M)
 - [ ] **CL-034** Thin-file mode and /score/compare (P0, S)
@@ -279,21 +279,3 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-017 used 246,008 training rows for 3-fold sigmoid calibration and one untouched 61,503-row holdout evaluation. CL-018 used FP cost 1 and FN cost 5; standard minimum-cost threshold 0.133520 and thin-file threshold 0.151610.
 - Training-only CV, the user's model selection, final holdout evaluation, and standard/thin-file artifact checks are complete. The model comparison is a single-split result and has not been significance-tested.
 - Corrected stale project-status notes and made rerunning the standard artifact saver preserve an integrity-checked thin-file artifact. All 14 unit tests pass, `pip check` is clean, and approximately 1.7 GB is free on C:.
-
-### Template for later weeks
-
-- **Done:**
-- **Blocked by:**
-- **Decisions made:**
-- **Plan for next week:**
-
-## Document index
-
-| File | Purpose |
-|---|---|
-| 01_PRD_CreditLens.docx | What is being built and why |
-| 02_Technical_Architecture_CreditLens.docx | Components, data flow, API, data model |
-| 03_Security_and_Access_CreditLens.docx | Roles, authentication, security requirements |
-| 04_Frontend_Spec_CreditLens.docx | Screens, behaviour, fields, wording |
-| 05_Feature_Ticket_List_CreditLens.docx | Actionable tasks with definitions of done |
-| Progress.md | This file |

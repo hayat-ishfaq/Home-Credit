@@ -50,6 +50,8 @@ python -m src.ml.thin_file
 python -m src.ml.calibration
 python -m src.ml.thresholds
 python -m unittest discover -s tests -v
+python -m unittest backend.tests.test_health -v
+python -m uvicorn backend.app.main:app --reload
 ```
 
 The split indices and provenance metadata are written to
