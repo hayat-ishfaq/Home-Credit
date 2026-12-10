@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 39 of 72 items (54%)
+**Overall completion:** 40 of 72 items (56%)
 
 ---
 
@@ -26,15 +26,15 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
-| E5: Security and Access | 1 | 6 | 17% | In progress |
+| E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **39** | **72** | **54%** | |
+| **Total** | **40** | **72** | **56%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
-2. Complete CL-061 role-based access control before implementing owner-scoped history (CL-037) and Risk Manager settings writes (CL-038).
+2. Implement owner-scoped history (CL-037) and Risk Manager settings writes (CL-038) on top of the enforced CL-061 role policies.
 
 ## Checklists
 
@@ -116,7 +116,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 ### E5: Security and Access
 
 - [x] **CL-060** Authentication (P1, M)
-- [ ] **CL-061** Role-based access control (P1, M)
+- [x] **CL-061** Role-based access control (P1, M)
 - [ ] **CL-062** API keys and rate limiting (P2, M)
 - [ ] **CL-063** Upload limits and CSV sanitization (P1, S)
 - [ ] **CL-064** Audit logging (P2, S)
@@ -154,6 +154,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-07 | Local CL-001 scaffold created; GitHub publishing paused | User has not created a remote and asked to pause publishing |
 | 2026-12-10 | The applicant form uses 14 selected fields; age and gender are optional | User-selected fields; evaluate separate standard (14-field) and thin-file (13-field) model candidates before API integration |
 | 2026-12-10 | Authentication uses Argon2id, 15-minute access tokens, 30-day rotating refresh sessions and five-failure/15-minute lockouts | CL-060 implementation defaults; refresh credentials are HttpOnly/SameSite=Strict and Secure by default |
+| 2026-12-10 | Scoring is limited to Risk Managers and Analysts; Admin, health, auth and API-documentation access is explicitly controlled | CL-061 uses database-backed roles on every request, blocks normal access during forced password change, and fails closed if an API route has no explicit policy |
 
 ## Open questions
 
@@ -325,7 +326,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 - CL-027 is complete: the user-approved 14 form fields were retained exactly, with `DAYS_BIRTH` and `CODE_GENDER` optional. A separate standard candidate uses all 14 fields; its thin-file companion uses 13 and excludes only `EXT_SOURCE_1`. Each variant selected among three XGBoost depths using 3-fold CV on the saved training partition, then received training-only sigmoid calibration and one holdout evaluation. On the 61,503-row holdout, compact standard ROC-AUC/average precision were 0.69099/0.17515 and compact thin-file 0.67650/0.16249; corresponding full-input results were 0.75892/0.25122 (120 inputs) and 0.70352/0.18401 (117 inputs). At threshold 0.5, compact recall was 0.00987 and 0.00282, respectively, versus 0.05579 and 0.01309 for the full-input variants. These single-split results are exploratory and show a substantial performance reduction; they are not independent generalization evidence. Candidate artifacts are isolated in `models/app_input/v1/`, with aggregate reports in `reports/app_input_model/v1/`. Checksums, reload via the backend `ModelLoader`, null age/gender scoring, and provenance passed. The current API models were not replaced; CL-026 did not audit these compact candidates, so they are not ready for deployment.
 
-- CL-060 is complete: added `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` and `GET /auth/me`. Passwords use Argon2id, and new passwords must be at least 10 characters and pass zxcvbn's strength threshold. Access tokens are HS256-signed, expire after 15 minutes and use `AUTH_JWT_SECRET`; opaque refresh tokens expire after 30 days, are stored as hashes, rotate on refresh and are revoked on logout or password change. The refresh cookie is HttpOnly, SameSite=Strict and Secure by default. Hashed account/IP identifiers in `login_throttles` enforce five failures per 15-minute window followed by a 15-minute lockout; login failures share a generic response. Added an environment-driven administrator bootstrap that requires a password change on first use and does not provide public registration. Migration `ee6d9f69fb1a` adds refresh sessions, login throttles and the forced-password-change flag. Eight auth tests cover login, account/IP lockouts, password policy, forced change, refresh rotation/revocation, missing-secret failure and admin bootstrap. Scoring endpoints remain unauthenticated until CL-061; do not expose the API publicly before that access-control work.
+- CL-060 is complete: added `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` and `GET /auth/me`. Passwords use Argon2id, and new passwords must be at least 10 characters and pass zxcvbn's strength threshold. Access tokens are HS256-signed, expire after 15 minutes and use `AUTH_JWT_SECRET`; opaque refresh tokens expire after 30 days, are stored as hashes, rotate on refresh and are revoked on logout or password change. The refresh cookie is HttpOnly, SameSite=Strict and Secure by default. Hashed account/IP identifiers in `login_throttles` enforce five failures per 15-minute window followed by a 15-minute lockout; login failures share a generic response. Added an environment-driven administrator bootstrap that requires a password change on first use and does not provide public registration. Migration `ee6d9f69fb1a` adds refresh sessions, login throttles and the forced-password-change flag. Eight auth tests cover login, account/IP lockouts, password policy, forced change, refresh rotation/revocation, missing-secret failure and admin bootstrap. At CL-060 completion scoring was unprotected; CL-061 now secures those routes as recorded below.
+- CL-061 is complete for the currently implemented routes. Scoring, comparison and batch routes allow Risk Managers and Analysts and deny Admins; authenticated routes require a live account with the current database role, and forced-password-change accounts cannot use normal protected functionality. Health and authentication-session endpoints declare explicit public policies; interactive API documentation requires authentication. Startup validation rejects any API route without exactly one policy. Tests cover each scoring role, denied Admin and anonymous access, forced password change, immediate role-change enforcement, protected documentation and deny-by-default validation. Owner-scoped history permissions remain to be enforced when CL-037 adds history routes; settings, model/fairness views and API-client access are not implemented yet.
 
 ### Template for later weeks
 

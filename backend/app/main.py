@@ -1,10 +1,18 @@
 """CreditLens FastAPI application."""
 
-from fastapi import FastAPI, HTTPException
 from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from .services.model_loader import ModelLoader
 from .routers.auth import router as auth_router
+from .security.authorization import (
+    public_endpoint,
+    require_roles,
+    validate_route_permissions,
+)
 from .schemas.score import (
     BatchScoreRequest,
     BatchScoreResponse,
@@ -19,6 +27,9 @@ app = FastAPI(
     title="CreditLens API",
     version="1.0.0",
     description="Decision-support API for Home Credit default-risk scoring.",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -27,13 +38,46 @@ scoring_service = ScoringService(model_loader)
 app.include_router(auth_router)
 
 
+@app.get(
+    "/openapi.json",
+    include_in_schema=False,
+    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+)
+def openapi_schema() -> JSONResponse:
+    return JSONResponse(app.openapi())
+
+
+@app.get(
+    "/docs",
+    include_in_schema=False,
+    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+)
+def swagger_docs() -> HTMLResponse:
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=f"{app.title} - Swagger UI",
+    )
+
+
+@app.get(
+    "/redoc",
+    include_in_schema=False,
+    dependencies=[require_roles("admin", "risk_manager", "analyst")],
+)
+def redoc_docs() -> HTMLResponse:
+    return get_redoc_html(
+        openapi_url="/openapi.json",
+        title=f"{app.title} - ReDoc",
+    )
+
+
 @app.on_event("startup")
 def load_verified_models() -> None:
     """Load only integrity-verified model artifacts before serving requests."""
     model_loader.load()
 
 
-@app.get("/health")
+@app.get("/health", dependencies=[public_endpoint()])
 def health() -> dict[str, str]:
     """Report API availability without loading applicant data or models."""
     return {"status": "ok", "service": "creditlens-api"}
@@ -45,6 +89,7 @@ def health() -> dict[str, str]:
     name="score",
     summary="Score an applicant's credit risk",
     description="Accepts an applicant's data and returns a credit risk score.",
+    dependencies=[require_roles("risk_manager", "analyst")],
 )
 def score(request: ScoreRequest) -> ScoreResponse:
     """Return an aggregate calibrated default probability for one applicant."""
@@ -59,6 +104,7 @@ def score(request: ScoreRequest) -> ScoreResponse:
     response_model=ScoreCompareResponse,
     name="score_compare",
     summary="Compare standard and thin-file scores",
+    dependencies=[require_roles("risk_manager", "analyst")],
 )
 def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
     """Return scores from both model variants for the same applicant."""
@@ -73,6 +119,7 @@ def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
     response_model=BatchScoreResponse,
     name="score_batch",
     summary="Score a batch of applicants",
+    dependencies=[require_roles("risk_manager", "analyst")],
 )
 def score_batch(request: BatchScoreRequest) -> BatchScoreResponse:
     """Score one to 100 applicants with the requested model variant."""
@@ -80,3 +127,6 @@ def score_batch(request: BatchScoreRequest) -> BatchScoreResponse:
         return scoring_service.score_batch(request)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+validate_route_permissions(app.routes)

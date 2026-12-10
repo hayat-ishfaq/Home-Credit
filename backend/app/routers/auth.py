@@ -38,8 +38,10 @@ from backend.app.security.auth import (
     verify_password,
     verify_dummy_password,
 )
+from backend.app.security.authorization import public_endpoint, require_roles
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+_ALL_ROLES = ("admin", "risk_manager", "analyst")
 
 
 def _login_identifiers(email: str, request: Request) -> tuple[tuple[str, str], ...]:
@@ -62,7 +64,11 @@ def _invalid_credentials() -> HTTPException:
     )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[public_endpoint()],
+)
 def login(
     payload: LoginRequest,
     request: Request,
@@ -115,7 +121,11 @@ def login(
     )
 
 
-@router.post("/refresh", response_model=TokenResponse)
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    dependencies=[public_endpoint()],
+)
 def refresh(
     response: Response,
     refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE_NAME),
@@ -170,7 +180,11 @@ def refresh(
     )
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[public_endpoint()],
+)
 def logout(
     response: Response,
     refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE_NAME),
@@ -184,7 +198,13 @@ def logout(
     return response
 
 
-@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[
+        require_roles(*_ALL_ROLES, allow_password_change_required=True)
+    ],
+)
 def change_password(
     payload: ChangePasswordRequest,
     response: Response,
@@ -220,7 +240,13 @@ def change_password(
     return response
 
 
-@router.get("/me", response_model=AuthenticatedUserResponse)
+@router.get(
+    "/me",
+    response_model=AuthenticatedUserResponse,
+    dependencies=[
+        require_roles(*_ALL_ROLES, allow_password_change_required=True)
+    ],
+)
 def get_me(user: User = Depends(get_current_user)) -> AuthenticatedUserResponse:
     return AuthenticatedUserResponse(
         id=user.id,

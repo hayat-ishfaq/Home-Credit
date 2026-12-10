@@ -170,9 +170,9 @@ separately from CL-036. Authentication adds `refresh_sessions` (hashed tokens)
 and `login_throttles` (HMAC-hashed account/IP identifiers); passwords and raw
 refresh tokens are never stored.
 
-## Authentication
+## Authentication and authorization
 
-The CL-060 authentication API provides `POST /auth/login`, `POST /auth/refresh`,
+The authentication API provides `POST /auth/login`, `POST /auth/refresh`,
 `POST /auth/logout`, `POST /auth/change-password` and `GET /auth/me`. Passwords
 are hashed with Argon2id; password creation/change rejects weak or common
 passwords. Access tokens are HS256-signed and expire after 15 minutes. Refresh
@@ -190,9 +190,23 @@ after applying migrations by securely setting `ADMIN_EMAIL` and
 `python -m backend.app.security.bootstrap_admin`. The initial password must be
 changed after login.
 
-The existing scoring endpoints are not yet protected by authentication and
-role checks; that work remains in CL-061. Do not expose this API publicly until
-that access-control work is complete.
+CL-061 enforces the documented role matrix on every API route and rejects routes
+that lack an explicit access policy. Risk Managers and Analysts may use
+`POST /score`, `POST /score/compare` and `POST /score/batch`; Administrators
+cannot score applicants. All three account roles can use `/auth/me` and change
+their password. A forced first-login password change blocks normal protected
+API use until the password is changed. Health and authentication-session routes
+are explicit public exceptions; refresh still requires a valid refresh cookie.
+The interactive API documentation and OpenAPI schema require an authenticated
+account.
+The current user role is loaded from the database for each authenticated
+request, so role changes apply immediately rather than waiting for token expiry.
+
+History endpoints and their analyst-owned-record checks are not implemented
+yet (CL-037); settings, model-information and fairness permissions apply when
+those endpoints are added. API-key client access is also not implemented
+(CL-062). Keep the API private until those remaining controls and deployment
+security are complete.
 
 ## Model files
 

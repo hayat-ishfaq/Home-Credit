@@ -1,41 +1,117 @@
+import os
 import unittest
 import math
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from backend.app.db import Base
+from backend.app.db.models import User
+from backend.app.db.session import get_session
 from backend.app.main import app
+from backend.app.security.auth import mint_access_token
+from backend.app.security.authorization import validate_route_permissions
 
 
 class ScoreEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.environment = patch.dict(
+            os.environ,
+            {"AUTH_JWT_SECRET": "test-auth-secret-with-at-least-32-characters"},
+        )
+        cls.environment.start()
+        cls.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        cls.session_factory = sessionmaker(
+            bind=cls.engine,
+            autoflush=False,
+            expire_on_commit=False,
+        )
+        Base.metadata.create_all(cls.engine)
+
+        def override_session():
+            with cls.session_factory() as session:
+                yield session
+
+        app.dependency_overrides[get_session] = override_session
         cls.client = TestClient(app)
         cls.client.__enter__()
 
     @classmethod
     def tearDownClass(cls):
         cls.client.__exit__(None, None, None)
+        app.dependency_overrides.pop(get_session, None)
+        Base.metadata.drop_all(cls.engine)
+        cls.engine.dispose()
+        cls.environment.stop()
+
+    def setUp(self):
+        Base.metadata.drop_all(self.engine)
+        Base.metadata.create_all(self.engine)
+        self.user_ids = {}
+        with self.session_factory() as session:
+            for role in ("admin", "risk_manager", "analyst"):
+                user = User(
+                    email=f"{role}@example.test",
+                    password_hash="test-only",
+                    role=role,
+                    is_active=True,
+                    must_change_password=False,
+                )
+                session.add(user)
+                session.flush()
+                self.user_ids[role] = user.id
+            session.commit()
+
+    def authorization(self, role, *, must_change_password=None):
+        with self.session_factory() as session:
+            user = session.get(User, self.user_ids[role])
+            if must_change_password is not None:
+                user.must_change_password = must_change_password
+                session.commit()
+            token, _ = mint_access_token(user)
+        return {"Authorization": f"Bearer {token}"}
+
+    @staticmethod
+    def applicant():
+        project_data = (
+            __import__("pathlib").Path(__file__).resolve().parents[2]
+            / "data"
+            / "application_train.csv"
+        )
+        if not project_data.is_file():
+            raise FileNotFoundError("Training CSV is unavailable.")
+        import pandas as pd
+
+        frame = pd.read_csv(project_data, nrows=1)
+        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
+        return frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
 
     def test_score_rejects_extra_top_level_fields(self):
         response = self.client.post(
             "/score",
             json={"variant": "standard", "applicant": {}, "unexpected": True},
+            headers=self.authorization("analyst"),
         )
         self.assertEqual(response.status_code, 422)
 
     def test_score_accepts_complete_applicant_dictionary(self):
-        project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"
-        if not project_data.is_file():
+        try:
+            applicant = self.applicant()
+        except FileNotFoundError:
             self.skipTest("Training CSV is unavailable.")
-
-        import pandas as pd
-        frame = pd.read_csv(project_data, nrows=1)
-        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
-        applicant = frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
 
         response = self.client.post(
             "/score",
             json={"variant": "standard", "applicant": applicant},
+            headers=self.authorization("analyst"),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -50,18 +126,15 @@ class ScoreEndpointTests(unittest.TestCase):
             self.assertTrue(math.isfinite(reason["shap_value"]))
 
     def test_compare_returns_standard_and_thin_file_scores(self):
-        project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"
-        if not project_data.is_file():
+        try:
+            applicant = self.applicant()
+        except FileNotFoundError:
             self.skipTest("Training CSV is unavailable.")
-
-        import pandas as pd
-        frame = pd.read_csv(project_data, nrows=1)
-        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
-        applicant = frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
 
         response = self.client.post(
             "/score/compare",
             json={"applicant": applicant},
+            headers=self.authorization("risk_manager"),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -74,18 +147,15 @@ class ScoreEndpointTests(unittest.TestCase):
             self.assertLessEqual(payload[variant]["default_probability"], 1.0)
 
     def test_batch_scores_multiple_applicants(self):
-        project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"
-        if not project_data.is_file():
+        try:
+            applicant = self.applicant()
+        except FileNotFoundError:
             self.skipTest("Training CSV is unavailable.")
-
-        import pandas as pd
-        frame = pd.read_csv(project_data, nrows=1)
-        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
-        applicant = frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
 
         response = self.client.post(
             "/score/batch",
             json={"variant": "thin_file", "applicants": [applicant, applicant]},
+            headers=self.authorization("analyst"),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -95,17 +165,110 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertTrue(all(result["reasons"] for result in results))
 
     def test_batch_rejects_empty_and_oversized_requests(self):
+        headers = self.authorization("risk_manager")
         empty_response = self.client.post(
             "/score/batch",
             json={"applicants": []},
+            headers=headers,
         )
         oversized_response = self.client.post(
             "/score/batch",
             json={"applicants": [{}] * 101},
+            headers=headers,
         )
 
         self.assertEqual(empty_response.status_code, 422)
         self.assertEqual(oversized_response.status_code, 422)
+
+    def test_scoring_routes_allow_risk_roles_and_deny_admin(self):
+        try:
+            applicant = self.applicant()
+        except FileNotFoundError:
+            self.skipTest("Training CSV is unavailable.")
+
+        requests = (
+            ("/score", {"variant": "standard", "applicant": applicant}),
+            ("/score/compare", {"applicant": applicant}),
+            ("/score/batch", {"applicants": [applicant]}),
+        )
+        for role in ("risk_manager", "analyst"):
+            headers = self.authorization(role)
+            for path, body in requests:
+                with self.subTest(role=role, path=path):
+                    self.assertEqual(
+                        self.client.post(path, json=body, headers=headers).status_code,
+                        200,
+                    )
+
+        admin_headers = self.authorization("admin")
+        for path, body in requests:
+            with self.subTest(role="admin", path=path):
+                self.assertEqual(
+                    self.client.post(path, json=body, headers=admin_headers).status_code,
+                    403,
+                )
+
+    def test_scoring_requires_auth_and_forced_password_change(self):
+        request_body = {"variant": "standard", "applicant": {}}
+        self.assertEqual(
+            self.client.post("/score", json=request_body).status_code,
+            401,
+        )
+        forced_change_headers = self.authorization(
+            "analyst",
+            must_change_password=True,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/score",
+                json=request_body,
+                headers=forced_change_headers,
+            ).status_code,
+            403,
+        )
+
+    def test_role_changes_apply_to_an_existing_access_token(self):
+        headers = self.authorization("analyst")
+        with self.session_factory() as session:
+            user = session.get(User, self.user_ids["analyst"])
+            user.role = "admin"
+            session.commit()
+
+        response = self.client.post(
+            "/score",
+            json={"variant": "standard", "applicant": {}},
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_unannotated_api_routes_fail_permission_validation(self):
+        from fastapi.routing import APIRoute
+
+        unprotected_route = APIRoute(
+            "/unprotected",
+            endpoint=lambda: None,
+            methods=["GET"],
+        )
+        with self.assertRaisesRegex(RuntimeError, "must declare exactly one access policy"):
+            validate_route_permissions([unprotected_route])
+
+    def test_health_is_explicitly_public(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+
+    def test_api_documentation_requires_an_account(self):
+        self.assertEqual(self.client.get("/docs").status_code, 401)
+        self.assertEqual(
+            self.client.get("/docs", headers=self.authorization("admin")).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(
+                "/openapi.json",
+                headers=self.authorization("analyst"),
+            ).status_code,
+            200,
+        )
 
 
 if __name__ == "__main__":
