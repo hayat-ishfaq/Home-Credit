@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { FairnessRateChart } from "@/components/fairness-rate-chart";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import {
@@ -65,6 +65,7 @@ export default function FairnessPage() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [fairnessInfo, setFairnessInfo] =
     useState<FairnessInformation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -160,7 +161,7 @@ export default function FairnessPage() {
         </p>
       </header>
 
-      {isAuthLoading ? (
+      {!hasMounted || isAuthLoading ? (
         <section className="model-message" role="status">
           Checking your session…
         </section>

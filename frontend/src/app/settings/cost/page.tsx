@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ThresholdCostChart } from "@/components/threshold-cost-chart";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { CostThresholdAnalysis } from "@/lib/cost-analysis-types";
 
@@ -50,6 +50,7 @@ export default function CostSettingsPage() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [settings, setSettings] = useState<CostSettings | null>(null);
   const [analysis, setAnalysis] = useState<CostThresholdAnalysis | null>(null);
   const [threshold, setThreshold] = useState<number | null>(null);
@@ -265,7 +266,7 @@ export default function CostSettingsPage() {
         </p>
       </header>
 
-      {isAuthLoading ? (
+      {!hasMounted || isAuthLoading ? (
         <section className="model-message" role="status">
           Checking your session…
         </section>

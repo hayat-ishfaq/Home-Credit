@@ -36,7 +36,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
 3. Resume CL-001 before CL-065 repository hygiene/publishing work; GitHub publishing remains paused.
-4. CL-070 Dockerfiles and Docker Compose is the next unblocked implementation ticket.
+4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
 
 ## Checklists
 
@@ -144,6 +144,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Date | Decision | Reason |
 |---|---|---|
 | 2026-12-10 | Admin-created users receive an Admin-supplied temporary password and must change it at first sign-in | User-selected CL-050 account-provisioning policy; plaintext credentials are excluded from audit events |
+| 2026-12-10 | Docker Compose will use PostgreSQL plus separate API and Next.js containers | CL-070 deployment packaging uses a migration-before-start API command and the browser-reachable API URL as a build argument |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |

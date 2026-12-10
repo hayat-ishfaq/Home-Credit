@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 
 const adminSections = [
   { label: "Users", href: "/admin/users" },
@@ -13,9 +13,10 @@ const adminSections = [
 
 export function AdminGuard({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
+  const hasMounted = useHydrated();
   const pathname = usePathname();
 
-  if (isLoading) {
+  if (!hasMounted || isLoading) {
     return <p className="admin-access-state" role="status">Checking administrator access…</p>;
   }
   if (!user) {

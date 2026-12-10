@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type { PredictionHistoryPage } from "@/lib/history-types";
 import type { ModelInformation } from "@/lib/model-info-types";
@@ -69,6 +69,7 @@ export default function Home() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [modelInfo, setModelInfo] = useState<ModelInformation | null>(null);
   const [settings, setSettings] = useState<CostSettings | null>(null);
   const [recentHistory, setRecentHistory] =
@@ -231,7 +232,7 @@ export default function Home() {
           </div>
           <p>Read from authenticated API settings.</p>
         </div>
-        {isAuthLoading ? (
+        {!hasMounted || isAuthLoading ? (
           <p className="dashboard-message" role="status">
             Checking your session…
           </p>
@@ -340,7 +341,7 @@ export default function Home() {
             </Link>
           )}
         </div>
-        {isAuthLoading ? (
+        {!hasMounted || isAuthLoading ? (
           <div className="empty-state" role="status">
             <span className="empty-state-mark" aria-hidden="true">
               …

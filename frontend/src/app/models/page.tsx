@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalibrationChart } from "@/components/calibration-chart";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type {
   ModelInformation,
@@ -40,6 +40,7 @@ export default function ModelInformationPage() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [modelInfo, setModelInfo] = useState<ModelInformation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -106,7 +107,7 @@ export default function ModelInformationPage() {
         </p>
       </header>
 
-      {isAuthLoading ? (
+      {!hasMounted || isAuthLoading ? (
         <section className="model-message" role="status">
           Checking your session…
         </section>

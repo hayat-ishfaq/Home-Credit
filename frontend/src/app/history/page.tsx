@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type {
   PredictionHistoryItem,
@@ -57,6 +57,7 @@ export default function HistoryPage() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [history, setHistory] = useState<PredictionHistoryPage | null>(null);
   const [filters, setFilters] = useState<HistoryFilters>(emptyFilters);
   const [draftFilters, setDraftFilters] =
@@ -184,7 +185,7 @@ export default function HistoryPage() {
         </p>
       </header>
 
-      {isAuthLoading ? (
+      {!hasMounted || isAuthLoading ? (
         <section className="model-message" role="status">
           Checking your session…
         </section>

@@ -304,6 +304,22 @@ History records retain a SHA-256 applicant hash, not the submitted feature
 values. Risk-band filtering remains deferred until the product defines a
 lower band cut-off; the API does not invent one.
 
+## Docker Compose
+
+Docker Compose provides PostgreSQL, the FastAPI API, and the production-built
+Next.js frontend:
+
+```powershell
+Copy-Item .env.example .env
+# Replace POSTGRES_PASSWORD and AUTH_JWT_SECRET with deployment secrets.
+docker compose up --build
+```
+
+The API container applies Alembic migrations before starting Uvicorn. The
+browser UI is available at `http://localhost:3000`, and the API at
+`http://localhost:8000`. Set `NEXT_PUBLIC_API_BASE_URL` to the browser-reachable
+API origin before building the frontend.
+
 ## Cost and threshold settings
 
 `GET /settings/cost` is available to all account roles. `PUT /settings/cost`

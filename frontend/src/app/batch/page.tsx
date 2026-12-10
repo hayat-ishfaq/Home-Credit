@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import {
   BatchCsvError,
@@ -60,6 +60,7 @@ export default function BatchPage() {
     isLoading: isAuthLoading,
     refreshSession,
   } = useAuth();
+  const hasMounted = useHydrated();
   const [variant, setVariant] =
     useState<BatchInputSchema["variant"]>("standard");
   const [schema, setSchema] = useState<BatchInputSchema | null>(null);
@@ -331,7 +332,7 @@ export default function BatchPage() {
         </p>
       </header>
 
-      {isAuthLoading ? (
+      {!hasMounted || isAuthLoading ? (
         <section className="model-message" role="status">
           Checking your session…
         </section>

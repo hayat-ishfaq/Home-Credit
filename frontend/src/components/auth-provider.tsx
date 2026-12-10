@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
   type ReactNode,
+  useSyncExternalStore,
 } from "react";
 import { ApiError, apiRequest } from "@/lib/api-client";
 
@@ -40,6 +41,18 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 let refreshRequest: Promise<TokenResponse> | null = null;
+
+function subscribeToHydration(): () => void {
+  return () => {};
+}
+
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
+}
 
 function refreshWithCookie(): Promise<TokenResponse> {
   if (!refreshRequest) {

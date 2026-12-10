@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api-client";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useHydrated } from "@/components/auth-provider";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -24,6 +24,7 @@ function getErrorMessage(error: unknown): string {
 export function AuthControls() {
   const { user, isLoading, sessionError, signIn, signOut, changePassword } =
     useAuth();
+  const hasMounted = useHydrated();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -88,15 +89,15 @@ export function AuthControls() {
 
   return (
     <details className="auth-controls" ref={detailsRef}>
-      <summary className="auth-summary">
-        {isLoading
+      <summary className="auth-summary" suppressHydrationWarning>
+        {!hasMounted || isLoading
           ? "Checking session…"
           : user
             ? `${user.email} · ${user.role.replaceAll("_", " ")}`
             : "Sign in"}
       </summary>
       <div className="auth-panel">
-        {isLoading ? (
+        {!hasMounted || isLoading ? (
           <p role="status">Restoring your session…</p>
         ) : user?.must_change_password ? (
           <form className="auth-form" onSubmit={handlePasswordChange}>
