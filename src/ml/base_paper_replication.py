@@ -1,4 +1,4 @@
-"""Isolated reproduction of the ticketed SMOTE-before-split protocol."""
+"""Legacy SMOTE-before-split exercise; not a full base-paper reproduction."""
 
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ def run_smote_before_split(
 
 
 def run_replication(project_root: Path) -> dict[str, Any]:
-    """Run the deliberately leakage-prone protocol without touching app_test."""
+    """Run the legacy leakage-prone protocol without touching app_test."""
     data_path = project_root / "data" / "application_train.csv"
     selection_dir = project_root / "reports" / "model_selection" / "v1"
     cv_metadata_path = selection_dir / "training_cv_metadata.json"
@@ -247,7 +247,10 @@ def run_replication(project_root: Path) -> dict[str, Any]:
 def main() -> None:
     project_root = Path(__file__).resolve().parents[2]
     result = run_replication(project_root)
-    print("SMOTE-before-split replication (intentionally leakage-prone):")
+    print(
+        "Legacy SMOTE-before-split exercise "
+        "(intentionally leakage-prone; not a full paper replication):"
+    )
     for model in result["models"]:
         print(
             f"{model['model']}: accuracy={model['smote_before_split_accuracy']:.5f}, "

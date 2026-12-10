@@ -43,6 +43,8 @@ def calibration_curve_points(
     scores = np.asarray(probabilities, dtype=np.float64)
     if labels.ndim != 1 or scores.ndim != 1 or labels.shape != scores.shape:
         raise ValueError("Labels and probabilities must be matching one-dimensional arrays.")
+    if labels.size == 0:
+        raise ValueError("Calibration metrics require at least one observation.")
     if not np.isin(labels, [0, 1]).all():
         raise ValueError("Calibration labels must contain only 0 and 1.")
     if not np.isfinite(scores).all() or ((scores < 0) | (scores > 1)).any():
@@ -69,6 +71,27 @@ def calibration_curve_points(
             }
         )
     return points
+
+
+def expected_calibration_error(
+    y_true: np.ndarray | pd.Series,
+    probabilities: np.ndarray,
+    n_bins: int = 10,
+) -> float:
+    """Return count-weighted absolute calibration error over uniform bins."""
+    labels = np.asarray(y_true)
+    points = calibration_curve_points(labels, probabilities, n_bins=n_bins)
+    return float(
+        sum(
+            point["count"]
+            / labels.size
+            * abs(
+                point["mean_predicted_probability"]
+                - point["observed_default_rate"]
+            )
+            for point in points
+        )
+    )
 
 
 def fit_calibrated_classifier(
@@ -216,6 +239,10 @@ def run_calibration(project_root: Path) -> dict[str, Any]:
         raw_model = _raw_estimator(saved_model)
         raw_probabilities = raw_model.predict_proba(X_variant_holdout)[:, 1]
         metrics_before = evaluate_probabilities(y_holdout, raw_probabilities)
+        metrics_before["expected_calibration_error"] = expected_calibration_error(
+            y_holdout,
+            raw_probabilities,
+        )
 
         parameters = variant_metadata.get("selected_parameters")
         if not isinstance(parameters, dict):
@@ -237,6 +264,10 @@ def run_calibration(project_root: Path) -> dict[str, Any]:
             )
         calibrated_probabilities = calibrated_model.predict_proba(X_variant_holdout)[:, 1]
         metrics_after = evaluate_probabilities(y_holdout, calibrated_probabilities)
+        metrics_after["expected_calibration_error"] = expected_calibration_error(
+            y_holdout,
+            calibrated_probabilities,
+        )
 
         for phase, probabilities in (
             ("before", raw_probabilities),

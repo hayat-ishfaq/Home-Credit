@@ -47,17 +47,42 @@ significance, explanation, fairness, and platform artifacts.
 ## 2. Related Work
 
 Yang et al. [1] proposed interpretable ensemble learning with SHAP for Home
-Credit default prediction. Their approach is the base-paper starting point for
-this study. Mahmudi et al. [2] compared gradient-boosting algorithms on a
-balanced Home Credit task, while Qiu et al. [3] compared several machine-learning
-credit-risk models. These studies establish precedent for tree ensembles,
-imbalanced-data experimentation, and interpretable risk scoring.
+Credit default prediction. Their study reports standardization, feature
+engineering using correlation analysis, information gain and PCA, SMOTE, and
+comparisons of eleven algorithms; it identifies XGBoost depth four as the best
+depth in its experiment. However, the accessible paper does not report the
+train/test split or random seed, CV fold count, most hyperparameters, or enough
+preprocessing detail to reproduce the procedure exactly. Its methods describe
+supplementary Home Credit tables, which are not available in this project.
+Accordingly, this work does not claim exact base-paper replication. The
+[protocol comparison notebook](../notebooks/02_base_paper_comparison.ipynb)
+records the reported methods, project choices and every known deviation.
 
-This project does not claim that it replicates every detail of the base paper.
-It preserves a transparent distinction between the base-paper replication
-protocol and a leakage-safe evaluation protocol. The replication analysis
-should not be used for model selection because its resampled test-set class
-balance differs from the natural target distribution.
+The primary results in this study use the declared leakage-safe split and fit
+preprocessing only on training data. A separate legacy SMOTE-before-split
+exercise is intentionally leakage-prone and is retained only as historical
+method context; its results are not used for model selection or presented as a
+valid comparison with the paper. Mahmudi et al. [2] compared gradient-boosting
+algorithms on a balanced Home Credit task, while Qiu et al. [3] compared several
+machine-learning credit-risk models.
+
+### 2.1 Research gaps and focal extensions
+
+The following gaps are scoped to the paper's accessible methods and reported
+tables; missing information is not treated as proof that an analysis was never
+performed. The three focal extensions are calibration assessment,
+threshold/cost analysis, and SHAP stability. Leakage-safe comparison is a
+reproducibility safeguard, while subgroup fairness is an additional audit;
+none supports a causal or deployment claim.
+
+| Gap in the accessible paper evidence | Extension and before/after evidence |
+|---|---|
+| The split, seed, CV protocol, and most parameters are not specified well enough for exact reproduction. | **Before:** protocol details are unreported. **After:** fixed stratified 80/20 split, seed 42, train-only preprocessing and SMOTE, and explicit assumptions. Exact replication remains incomplete; see Section 4.8. |
+| The reported comparison table emphasizes accuracy, precision, and recall, without a directly comparable natural-prevalence holdout protocol. | **Before:** paper XGBoost accuracy 0.7804, precision 0.7698, recall 0.7519. **After:** project standard XGBoost ROC-AUC 0.7589 and average precision 0.2512 on an 8.07%-positive holdout. These are not controlled head-to-head values because paper split, threshold, and prevalence are unknown. |
+| Calibration quality is not reported in the accessible results. | **Before:** no Brier/ECE values reported. **After, standard model:** Brier 0.06755 to 0.06822 and 10-bin ECE 0.00243 to 0.00947 after sigmoid calibration; both worsened. Thin-file Brier changed 0.07059 to 0.07105 and ECE 0.00208 to 0.00788, also worsening. |
+| A decision threshold and its trade-offs are not specified in the reported table. | **Before:** paper threshold not reported. **After:** on this holdout, standard-model precision/recall at 0.5 were 0.4877/0.0558; an exploratory 5:1 false-negative-cost sweep selected 0.13, giving 0.2673/0.3696. Costs are illustrative; this is not a validated operating threshold. |
+| The paper presents SHAP explanations, but the accessible results do not establish explanation stability across independent fits. | **Before:** stability not reported in the accessible results. **After:** across nine training-only fits, mean pairwise feature-rank Spearman correlation was 0.901 (minimum 0.870). |
+| The reported aggregate table does not show subgroup outcomes. | **Before:** subgroup rates not reported in that table. **After:** the holdout audit measured TPR max-minus-min gaps of 2.57 percentage points by gender and 7.80 points across age bands at threshold 0.5. This single-split audit is descriptive, not a compliance determination. |
 
 ## 3. Data and Experimental Design
 
@@ -132,13 +157,15 @@ Artifact:
 Sigmoid calibration maintained ROC-AUC and PR-AUC for both variants. It changed
 the threshold-0.5 confusion matrices and recall:
 
-| Variant | Uncalibrated recall | Calibrated recall | Brier before | Brier after |
-|---|---:|---:|---:|---:|
-| Standard | 0.0181 | 0.0558 | 0.0676 | 0.0682 |
-| Thin-file | 0.0004 | 0.0131 | 0.0706 | 0.0710 |
+| Variant | Uncalibrated recall | Calibrated recall | Brier before | Brier after | 10-bin ECE before | 10-bin ECE after |
+|---|---:|---:|---:|---:|---:|---:|
+| Standard | 0.0181 | 0.0558 | 0.06755 | 0.06822 | 0.00243 | 0.00947 |
+| Thin-file | 0.0004 | 0.0131 | 0.07059 | 0.07105 | 0.00208 | 0.00788 |
 
 Calibration improved recall at the fixed threshold but did not improve standard
-or thin-file Brier score in this holdout.
+or thin-file Brier score or ECE in this holdout. ECE uses ten uniform-width
+probability bins; it is a bin-dependent summary and should be interpreted with
+the Brier score and calibration curves.
 
 Artifact:
 [calibration metrics](../reports/calibration/v1/calibration_metrics.json).
@@ -199,6 +226,33 @@ from eligible gender-gap summaries because it was below the minimum size.
 
 Artifact:
 [fairness gap summary](../reports/fairness/v1/fairness_gap_summary.csv).
+
+### 4.8 Best-effort base-paper reconstruction
+
+A leakage-safe reconstruction used the saved stratified 80/20 split with seed
+42, training-only preprocessing and SMOTE, and the paper-reported XGBoost depth
+of four. The paper's other settings are undisclosed; logistic-regression
+`C=1.0` and the remaining XGBoost parameters were held at fixed project
+baselines, without tuning to match the publication.
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Average precision | Brier |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Logistic regression | 0.69727 | 0.16200 | 0.65901 | 0.26006 | 0.74521 | 0.23151 | 0.19766 |
+| XGBoost (depth 4) | 0.91927 | 0.00000 | 0.00000 | 0.00000 | 0.74071 | 0.22253 | 0.06914 |
+| Majority-class baseline | 0.91927 | — | — | — | — | — | — |
+
+At the declared 0.5 threshold, depth-4 XGBoost predicted no positive cases;
+its accuracy only matched the majority-class baseline and its recall was zero.
+This negative result is reported as-is; the threshold was not changed. The
+paper's split, threshold, prevalence, and most parameters are unknown, so its
+reported values are not directly comparable to this holdout. The supplementary
+tables and the paper's exact feature-selection/PCA procedure are also
+unavailable, and this experiment is not an exact replication.
+
+Artifacts:
+[reconstruction metrics](../reports/model_selection/v1/best_effort_paper_reconstruction.csv),
+[protocol metadata](../reports/model_selection/v1/best_effort_paper_reconstruction_metadata.json),
+and [protocol comparison notebook](../notebooks/02_base_paper_comparison.ipynb).
 
 ## 5. Compact Application-Form Experiment
 

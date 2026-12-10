@@ -5,7 +5,11 @@ import pandas as pd
 from sklearn.datasets import make_classification
 from sklearn.linear_model import LogisticRegression
 
-from src.ml.calibration import calibration_curve_points, fit_calibrated_classifier
+from src.ml.calibration import (
+    calibration_curve_points,
+    expected_calibration_error,
+    fit_calibrated_classifier,
+)
 from src.ml.thresholds import optimal_cost_threshold, threshold_metrics
 
 
@@ -25,6 +29,18 @@ class CalibrationTests(unittest.TestCase):
     def test_calibration_curve_rejects_invalid_probabilities(self):
         with self.assertRaisesRegex(ValueError, "between 0 and 1"):
             calibration_curve_points(np.array([0, 1]), np.array([0.2, 1.2]))
+
+    def test_expected_calibration_error_is_weighted_by_bin_size(self):
+        labels = np.array([0, 1, 0, 1, 1])
+        probabilities = np.array([0.05, 0.15, 0.25, 0.75, 1.0])
+
+        error = expected_calibration_error(labels, probabilities, n_bins=2)
+
+        self.assertAlmostEqual(error, 0.16)
+
+    def test_expected_calibration_error_rejects_empty_observations(self):
+        with self.assertRaisesRegex(ValueError, "at least one observation"):
+            expected_calibration_error(np.array([]), np.array([]))
 
     def test_sigmoid_calibration_uses_cv_and_keeps_full_training_estimator(self):
         features, labels = make_classification(

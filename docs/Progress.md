@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 11 December 2026
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 65 of 72 items (90%)
+**Overall completion:** 64 of 72 items (89%)
 
 ---
 
@@ -23,13 +23,13 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 4 | 5 | 80% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 7 | 8 | 88% | In progress |
+| E2: Research Experiments | 6 | 8 | 75% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 5 | 5 | 100% | Complete |
 | E7: Research Paper | 4 | 4 | 100% | Complete |
-| **Total** | **65** | **72** | **90%** | |
+| **Total** | **64** | **72** | **89%** | |
 
 ## Next actions
 
@@ -81,7 +81,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 ### E2: Research Experiments
 
 - [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
-- [x] **CL-021** Replicate the base paper setup (P1, M)
+- [ ] **CL-021** Replicate the base paper setup (P1, M) — exact replication is not supported by the paper's undisclosed split, seed, preprocessing details and most hyperparameters; the prior SMOTE-before-split run is explicitly not a faithful or leakage-safe replication
 - [x] **CL-022** Imbalance handling comparison (P2, M)
 - [ ] **CL-023** Feature-set and external-score ablation (P1, L) — blocked on CL-005 F1–F3 aggregates; current application-only comparisons do not complete the required matrix
 - [x] **CL-024** Significance tests (P1, M)
@@ -325,13 +325,13 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-004 is complete: three dataset-related publications were independently checked through Crossref, OpenAlex and arXiv. Google Scholar remained blocked by request verification.
 - CL-017 and CL-018 are complete: sigmoid calibration and cost-threshold sensitivity are saved under `reports/calibration/v1/` and `reports/threshold_analysis/v1/`.
 - Calibration and threshold results use only aggregate holdout values; no applicant-level predictions are exported.
-- Calibration slightly worsened the holdout Brier score for both variants; this is recorded rather than presented as a calibration improvement.
+- Calibration increased recall at threshold 0.5 but worsened both Brier score and 10-bin ECE for standard and thin-file variants; these negative calibration results are reported rather than framed as an improvement.
 - Cost profiles are illustrative assumptions, not real applicant-review or default-loss costs.
 - The project scope is limited to `application_train.csv` and `application_test.csv`; supplementary tables are excluded.
 - The existing `backend/` service supplies `/health`, checksum-verified model loading, and the schema-validated `/score` endpoint (CL-030 through CL-032).
 - CL-036 is complete: SQLAlchemy models and an Alembic initial migration define all eight database tables. SQLite migration upgrade/downgrade and schema parity pass locally; PostgreSQL is supported by the configured URL but was not tested against a running server. Application records store a hash field only, and the scoring API is not yet wired to persist data.
 - CL-020 is complete: logistic regression, random forest, XGBoost, LightGBM and CatBoost were compared using 3-fold, 2-repeat stratified CV (six folds per model) on the 246,008 saved training rows. Only `application_train.csv` and its saved training indices were used; the holdout and `application_test.csv` were not used. Fold-level metrics and mean/SD summaries are under `reports/model_selection/v1/`. XGBoost had the highest mean PR-AUC (0.23863), followed by CatBoost (0.23761), LightGBM (0.23659), logistic regression (0.22447) and random forest (0.21484). Configurations were fixed rather than tuned in this benchmark.
-- CL-021 is complete: preprocessing and SMOTE were deliberately applied to all 307,511 labeled `application_train.csv` rows before a stratified 80/20 split, producing 565,372 balanced rows. Accuracy was 0.70803 for logistic regression and 0.95359 for XGBoost; compared with the leakage-safe original-distribution holdout accuracies (0.91963 and 0.92005), the differences were -21.16 and +3.35 percentage points. The comparison is not apples-to-apples because the replication test set is balanced (50% positive) while the safe holdout is 8.07% positive; this intentionally leakage-prone protocol is for reproduction only. Aggregate outputs are under `reports/model_selection/v1/`.
+- CL-021 remains incomplete for exact paper replication. The historical SMOTE-before-split exercise fits preprocessing and applies SMOTE to all 307,511 labeled `application_train.csv` rows before a stratified 80/20 split, producing 565,372 balanced rows; it is intentionally leakage-prone and is not treated as a faithful replication. A separate best-effort reconstruction now uses the saved stratified seed-42 split, training-only preprocessing and SMOTE, and XGBoost depth four as reported by the paper. At threshold 0.5, XGBoost predicted no positives (accuracy 0.91927, recall 0), matching the majority-class accuracy; logistic regression had average precision 0.23151 and XGBoost 0.22253. These are descriptive, not directly comparable to the paper because its split, threshold, prevalence, most hyperparameters, and feature-engineering details are undisclosed. Supplementary tables remain unavailable. Notebook, metrics and metadata are under `notebooks/02_base_paper_comparison.ipynb` and `reports/model_selection/v1/best_effort_paper_reconstruction*`.
 - CL-022 is complete: the four imbalance strategies were compared using the same six XGBoost CV folds as CL-020, with resampling and class-weight calculation limited to each training fold. No resampling led on mean ROC-AUC (0.75577), PR-AUC (0.23863) and Brier score (0.06804); class weights had near-equal PR-AUC (0.23831) but substantially worse Brier score (0.18921). Undersampling and SMOTE had mean PR-AUCs of 0.23397 and 0.22314. The no-resampling arm matched CL-020's XGBoost fold metrics exactly. Outputs are under `reports/imbalance_handling/v1/`.
 - CL-024 is complete: XGBoost was compared with the other four CL-020 models on the same six folds using the Nadeau-Bengio corrected resampled t-test for primary PR-AUC, with Holm-Bonferroni correction across four comparisons. XGBoost's mean PR-AUC differences were +0.00102 vs CatBoost (adjusted p=0.157; not significant), +0.00203 vs LightGBM (adjusted p=0.021), +0.01415 vs logistic regression (adjusted p<0.001), and +0.02378 vs random forest (adjusted p<0.001). Corrected 95% intervals and paired fold differences are under `reports/significance/v1/`. Six-fold inference is approximate and has limited power; because XGBoost was selected on these same folds, comparisons are exploratory and do not correct for model-selection bias. Other metrics are descriptive only.
 - CL-025 is complete: selected XGBoost was refit on three folds for each of seeds 42, 43 and 44, using only the saved 246,008-row training partition. Tree SHAP was calculated on up to 1,000 validation rows per run, with encoded and engineered attributions grouped to the original input fields. Across 120 inputs, mean pairwise Spearman rank correlation was 0.901 (minimum 0.870) across 36 run pairs. `ORGANIZATION_TYPE`, `EXT_SOURCE_3`, `EXT_SOURCE_2`, `OCCUPATION_TYPE` and `AMT_GOODS_PRICE` were the top five by mean absolute SHAP; `DAYS_BIRTH` and `CODE_GENDER` ranked 14th and 15th by that global importance ordering, respectively, and remain subject to the recorded sensitive-attribute decision. Validation-fold permutation importance for each run's SHAP top 20 showed the strongest mean PR-AUC drops for `EXT_SOURCE_3` (0.0628), `EXT_SOURCE_2` (0.0420) and `AMT_GOODS_PRICE` (0.0269). Global/dependence plots, rank tables and permutation comparisons are under `reports/explanations/v1/`. The holdout and `application_test.csv` were not used; permutation is limited to per-run SHAP leaders and importance is associational, not causal.

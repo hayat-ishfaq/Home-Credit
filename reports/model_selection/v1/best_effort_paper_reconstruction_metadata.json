@@ -1,0 +1,120 @@
+{
+  "created_at_utc": "2026-12-10T19:58:35.745461+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "exact_paper_replication": false,
+  "paper_reference": "Yang et al. (2025), arXiv:2505.20815, Sections II-III",
+  "protocol": "Best-effort reconstruction of disclosed components: application_train only, saved stratified 80/20 seed-42 split, training-only preprocessing, and SMOTE on training data only; evaluate on the untouched natural-prevalence holdout.",
+  "preprocessing": "Drop TARGET and SK_ID_CURR; fit median/mode imputation, numeric standardization, and one-hot encoding on training rows only. Exact paper feature-selection/PCA procedures are not disclosed and are not recreated.",
+  "paper_reported": {
+    "smote": true,
+    "xgboost_best_max_depth": 4,
+    "split_seed_cv_and_other_hyperparameters": "not specified in accessible methods"
+  },
+  "deviations_and_assumptions": [
+    "Supplementary Home Credit tables are unavailable; only application_train.csv is used.",
+    "The paper does not disclose the split, seed, CV fold count, or most hyperparameters.",
+    "Preprocessing and SMOTE are fit/applied on training rows only to avoid leakage; the paper does not specify their split placement.",
+    "The paper's exact correlation, information-gain, and PCA feature-engineering procedure is not specified; the project pipeline is used instead.",
+    "Only logistic regression and XGBoost are evaluated here, not all eleven paper algorithms.",
+    "The project holds the reported XGBoost depth at four and does not tune to match paper metrics; remaining fixed values are disclosed assumptions.",
+    "Metrics use the natural-prevalence project holdout at threshold 0.5; the paper's test prevalence and threshold are not reported."
+  ],
+  "context": {
+    "row_count": 307511,
+    "train_row_count": 246008,
+    "test_row_count": 61503,
+    "train_class_counts_before_smote": {
+      "0": 226148,
+      "1": 19860
+    },
+    "train_class_counts_after_smote": {
+      "0": 226148,
+      "1": 226148
+    },
+    "test_class_counts": {
+      "0": 56538,
+      "1": 4965
+    },
+    "test_positive_rate": 0.08072776937710356,
+    "smote_applied_to": "training partition only, after training-only preprocessing",
+    "preprocessor_fit_rows": 246008,
+    "transformed_feature_count": 305,
+    "majority_class_baseline": {
+      "class": 0,
+      "test_accuracy": 0.9192722306228964
+    }
+  },
+  "model_parameter_assumptions": {
+    "logistic_regression": {
+      "solver": "liblinear",
+      "C": 1.0,
+      "max_iter": 1000,
+      "random_state": 42,
+      "assumption": "C and solver are not reported by the paper; fixed to the project's declared baseline, without tuning."
+    },
+    "xgboost": {
+      "max_depth": 4,
+      "n_estimators": 250,
+      "learning_rate": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "random_state": 42,
+      "assumption": "Depth four is reported in the paper prose; all remaining parameters are the project's fixed baseline because the paper does not report them."
+    }
+  },
+  "models": [
+    {
+      "model": "logistic_regression",
+      "accuracy": 0.6972667999934963,
+      "precision": 0.16199623725121298,
+      "recall": 0.6590130916414905,
+      "f1": 0.2600643802408298,
+      "roc_auc": 0.7452080941417472,
+      "pr_auc_average_precision": 0.23151051808977027,
+      "brier_score": 0.1976554701709419,
+      "confusion_matrix": [
+        [
+          39612,
+          16926
+        ],
+        [
+          1693,
+          3272
+        ]
+      ],
+      "test_rows": 61503,
+      "test_positive_rate": 0.08072776937710356
+    },
+    {
+      "model": "xgboost",
+      "accuracy": 0.9192722306228964,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.740708896621392,
+      "pr_auc_average_precision": 0.22252653762334398,
+      "brier_score": 0.06913575652771325,
+      "confusion_matrix": [
+        [
+          56538,
+          0
+        ],
+        [
+          4965,
+          0
+        ]
+      ],
+      "test_rows": 61503,
+      "test_positive_rate": 0.08072776937710356
+    }
+  ],
+  "metric_threshold": 0.5,
+  "scikit_learn_version": "1.7.2",
+  "xgboost_version": "3.4.1",
+  "imbalanced_learn_version": "0.14.2",
+  "results_file": "best_effort_paper_reconstruction.csv"
+}

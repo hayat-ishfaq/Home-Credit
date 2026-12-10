@@ -91,6 +91,7 @@ python -m src.ml.paired_significance
 python -m src.ml.shap_analysis
 python -m src.ml.fairness_audit
 python -m src.ml.base_paper_replication
+python -m src.ml.paper_reconstruction
 python -m src.ml.imbalance_comparison
 python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
@@ -115,11 +116,20 @@ XGBoost, LightGBM and CatBoost using fixed configurations and 3-fold,
 metrics and mean/standard-deviation summaries under
 `reports/model_selection/v1/`; it does not use the holdout or
 `application_test.csv`.
-`src.ml.base_paper_replication` deliberately fits preprocessing and applies
-SMOTE before an 80/20 split to reproduce the ticketed paper protocol. It
-reports accuracy beside the leakage-safe holdout accuracy, but the resampled
-test set has a different class balance; this leakage-prone result is for
-method comparison only and must not be used for model selection or production.
+`src.ml.base_paper_replication` preserves a legacy SMOTE-before-split exercise.
+It is intentionally leakage-prone and is not a faithful reproduction of the
+paper: the paper does not disclose its split, seed, most hyperparameters, or
+enough preprocessing detail, and the project's supplementary tables are
+unavailable. The resampled test set has a different class balance, so these
+legacy results must not be used for model selection or production. The
+[base-paper comparison notebook](notebooks/02_base_paper_comparison.ipynb)
+lists the supported comparisons and deviations.
+`src.ml.paper_reconstruction` is a separate best-effort comparison: it uses the
+saved stratified 80/20 seed-42 split, fits preprocessing and SMOTE on training
+rows only, holds XGBoost depth at the paper-reported four, and evaluates on the
+untouched holdout. Its fixed threshold-0.5 results and assumptions are saved in
+`reports/model_selection/v1/best_effort_paper_reconstruction*`; it is not an
+exact replication, and it does not tune to match the paper.
 `src.ml.imbalance_comparison` compares no resampling, fold-specific XGBoost
 class weighting, SMOTE and random undersampling on the same repeated folds.
 Resampling and class-weight calculation use training-fold data only; validation
@@ -173,8 +183,10 @@ error instead of silently replacing the shared manifest or metadata.
 features, compares it with the standard model, and adds the thin-file artifact.
 `src.ml.calibration` applies Platt/sigmoid calibration to both XGBoost variants
 using out-of-fold predictions from the training partition only; it evaluates
-the untouched holdout once and saves aggregate Brier scores and calibration
-curves under `reports/calibration/v1/`.
+the untouched holdout once and saves aggregate Brier scores, 10-bin expected
+calibration error (ECE), and calibration curves under
+`reports/calibration/v1/`. Calibration is reported honestly even where either
+metric worsens.
 `src.ml.threshold_analysis` sweeps calibrated standard and thin-file variants
 on the untouched holdout across 99 thresholds and equal, 5x false-negative,
 and 10x false-negative illustrative cost profiles. It saves aggregate threshold

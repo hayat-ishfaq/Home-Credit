@@ -36,7 +36,8 @@
             4875,
             90
           ]
-        ]
+        ],
+        "expected_calibration_error": 0.0024333423311224097
       },
       "calibrated_metrics": {
         "threshold": 0.5,
@@ -61,7 +62,8 @@
             4688,
             277
           ]
-        ]
+        ],
+        "expected_calibration_error": 0.009472133594867059
       },
       "brier_score_before": 0.06755291558209874,
       "brier_score_after": 0.06822143030772139
@@ -90,7 +92,8 @@
             4963,
             2
           ]
-        ]
+        ],
+        "expected_calibration_error": 0.002077066918469864
       },
       "calibrated_metrics": {
         "threshold": 0.5,
@@ -115,7 +118,8 @@
             4900,
             65
           ]
-        ]
+        ],
+        "expected_calibration_error": 0.007884317357220448
       },
       "brier_score_before": 0.07059057251685606,
       "brier_score_after": 0.07104790396940967
