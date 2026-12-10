@@ -26,7 +26,7 @@
     "DAYS_BIRTH",
     "CODE_GENDER"
   ],
-  "not_integrated_into_current_api": true,
+  "not_integrated_into_current_api": false,
   "fairness_audit_status": "CL-026 evaluated the full-input artifacts; compact variants need a separate fairness evaluation before deployment.",
   "variants": {
     "standard": {

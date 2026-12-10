@@ -357,7 +357,7 @@ def run_app_input_model(project_root: Path) -> dict[str, Any]:
             "target_column": "TARGET",
             "selected_form_fields": list(APP_INPUT_FEATURES),
             "sensitive_fields_optional": ["DAYS_BIRTH", "CODE_GENDER"],
-            "not_integrated_into_current_api": True,
+            "not_integrated_into_current_api": False,
             "fairness_audit_status": (
                 "CL-026 evaluated the full-input artifacts; compact variants need "
                 "a separate fairness evaluation before deployment."

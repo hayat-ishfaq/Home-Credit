@@ -19,9 +19,10 @@ Planning documents are in `docs/`. Dataset intake, application-table EDA,
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
 artifacts, calibration, threshold analysis, SHAP stability analysis, and the
 gender/age fairness audit are complete. CL-027's compact form-model candidates
-are evaluated but not integrated; their holdout metrics are lower than the
-full-input models, and they need a separate fairness audit before deployment.
-The backend API core is in place; see
+are exposed through a separate research-only `POST /predict` endpoint for the
+14-field form. Their holdout metrics are lower than the full-input models, and
+they need a separate fairness audit before any deployment beyond this local
+research demo. The backend API core is in place; see
 [docs/Progress.md](docs/Progress.md) for remaining work.
 
 ## Data
@@ -187,7 +188,14 @@ thin-file result excludes the three `EXT_SOURCE` features.
 `POST /score/batch` scores 1–100 applicants per request using one selected
 variant. A request with any invalid applicant fails as a whole; partial results
 are not returned. Each score response includes the active model version from
-the verified model metadata. `GET /models` returns active model metadata,
+the verified model metadata. The authenticated `POST /predict` endpoint
+accepts the validated 14-field applicant form and scores a separate compact
+research candidate (standard or thin-file); it does not replace the active
+full-input models used by `/score`. Its fixed 0.5 threshold and probabilities
+are for demonstration only. A request uses
+`{"variant":"standard","applicant":{...}}` with the form fields and the
+day-count values produced by the UI. Invalid fields return HTTP 422. `GET /models`
+returns active model metadata,
 aggregate evaluation metrics and calibration curves to Admins, Risk Managers
 and Analysts. `GET /fairness` returns aggregate fairness group metrics and gap
 summaries to Admins and Risk Managers only. Both endpoints verify that the
@@ -207,11 +215,14 @@ npm run dev
 Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` when the backend is not
 running at `http://localhost:8000`. Authenticated pages include the dashboard,
 model information, fairness, prediction history, cost and threshold settings,
-and batch scoring. The score page validates the approved 14-field applicant
-form and includes a synthetic sample, but it does not send data to the API yet:
-the active API models require the full application feature set, while the
-separate compact form-model candidates have not been integrated. No sample
-score is fabricated, and Low/Medium risk bands await a defined lower cut-off.
+batch scoring, and applicant scoring. The score page submits its validated
+14-field form to `POST /predict`, displays the returned probability and
+explanations, and shows an explicit backend-unavailable error when the API
+cannot be reached. The synthetic sample is for demonstration only. The compact
+candidate performed below the full-input model in holdout evaluation and has
+not received its own fairness audit; do not use it for real lending decisions.
+No sample score is fabricated, and Low/Medium risk bands await a defined lower
+cut-off.
 Batch templates use the selected active model's exact input schema; the browser
 validates CSV files up to 5 MB and the API's 100-row limit before an explicit
 scoring action. Invalid rows are excluded and reported, and downloaded CSV

@@ -27,6 +27,7 @@ from .schemas.score import (
     ScoreInputSchemaResponse,
     ScoreCompareRequest,
     ScoreCompareResponse,
+    FormScoreRequest,
     ScoreRequest,
     ScoreResponse,
     ScoreVariant,
@@ -72,7 +73,10 @@ app.add_middleware(
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
+form_model_loader = ModelLoader(PROJECT_ROOT / "models" / "app_input" / "v1")
+form_scoring_service = ScoringService(form_model_loader)
 app.state.model_loader = model_loader
+app.state.form_model_loader = form_model_loader
 app.include_router(audit_router)
 app.include_router(api_keys_router)
 app.include_router(admin_users_router)
@@ -117,8 +121,9 @@ def redoc_docs() -> HTMLResponse:
 
 @app.on_event("startup")
 def load_verified_models() -> None:
-    """Load only integrity-verified model artifacts before serving requests."""
+    """Load integrity-verified model artifacts before serving requests."""
     model_loader.load()
+    form_model_loader.load()
 
 
 @app.get("/health", dependencies=[public_endpoint()])
@@ -238,6 +243,42 @@ def score(
             user,
             model_loader.metadata,
             request.applicant,
+            [result],
+            "single",
+        )
+        session.commit()
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post(
+    "/predict",
+    response_model=ScoreResponse,
+    name="predict_form_applicant",
+    summary="Score an applicant with the research form model",
+    description=(
+        "Scores the validated 14-field form with a separate research candidate. "
+        "This model is not approved for lending decisions."
+    ),
+    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+)
+def predict_form_applicant(
+    payload: FormScoreRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> ScoreResponse:
+    """Score one validated form applicant with the compact research model."""
+    applicant = payload.applicant.model_dump()
+    try:
+        result = form_scoring_service.score(
+            ScoreRequest(variant=payload.variant, applicant=applicant)
+        )
+        record_predictions(
+            session,
+            user,
+            form_model_loader.metadata,
+            applicant,
             [result],
             "single",
         )

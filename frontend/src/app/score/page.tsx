@@ -13,16 +13,31 @@ import {
   type ApplicantFormErrors,
   type ApplicantFormValues,
 } from "@/lib/applicant-form";
+import { useAuth, useHydrated } from "@/components/auth-provider";
+import { ApiError } from "@/lib/api-client";
+import { adminRequest } from "@/lib/admin-api";
 import { ScoreResultPanel } from "@/components/score-result-panel";
+import type { ScoreResult } from "@/lib/score-types";
 
 export default function ScorePage() {
+  const {
+    accessToken,
+    user,
+    isLoading: isAuthLoading,
+    refreshSession,
+  } = useAuth();
+  const hasMounted = useHydrated();
   const [values, setValues] =
     useState<ApplicantFormValues>(emptyApplicantForm);
   const [errors, setErrors] = useState<ApplicantFormErrors>({});
   const [notice, setNotice] = useState("");
+  const [scoreError, setScoreError] = useState("");
+  const [result, setResult] = useState<ScoreResult | null>(null);
+  const [isScoring, setIsScoring] = useState(false);
   const inputRefs = useRef<
     Partial<Record<ApplicantFieldName, HTMLInputElement | HTMLSelectElement>>
   >({});
+  const canScore = user?.role === "risk_manager" || user?.role === "analyst";
 
   function updateField(
     name: ApplicantFieldName,
@@ -32,6 +47,8 @@ export default function ScorePage() {
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
     setNotice("");
+    setScoreError("");
+    setResult(null);
   }
 
   function handleBlur(name: ApplicantFieldName) {
@@ -39,9 +56,30 @@ export default function ScorePage() {
     setErrors((current) => ({ ...current, [name]: error }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function getScoreError(error: unknown): string {
+    if (error instanceof ApiError) {
+      const body = error.body;
+      if (
+        body &&
+        typeof body === "object" &&
+        "detail" in body &&
+        typeof body.detail === "string"
+      ) {
+        return body.detail;
+      }
+      return error.message;
+    }
+    if (error instanceof TypeError) {
+      return "The backend is unavailable. Check that the API is running, then try again.";
+    }
+    return "The prediction request could not be completed. Try again.";
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
+    setScoreError("");
+    setResult(null);
     const nextErrors = validateApplicantForm(values);
     setErrors(nextErrors);
     const firstInvalidField = applicantFieldGroups
@@ -53,21 +91,44 @@ export default function ScorePage() {
       return;
     }
 
-    toApplicantPayload(values);
-    setNotice(
-      "Your details are valid, but no score was requested. The current API requires full model inputs; this 14-field form model is not integrated yet. Your entries were not sent.",
-    );
+    if (!accessToken) {
+      setScoreError("Sign in as an Analyst or Risk Manager to request a score.");
+      return;
+    }
+
+    setIsScoring(true);
+    try {
+      const applicant = toApplicantPayload(values);
+      const score = await adminRequest<ScoreResult>(
+        "/predict",
+        accessToken,
+        refreshSession,
+        {
+          method: "POST",
+          body: JSON.stringify({ variant: "standard", applicant }),
+        },
+      );
+      setResult(score);
+    } catch (error) {
+      setScoreError(getScoreError(error));
+    } finally {
+      setIsScoring(false);
+    }
   }
 
   function resetForm() {
     setValues(emptyApplicantForm);
     setErrors({});
     setNotice("");
+    setScoreError("");
+    setResult(null);
   }
 
   function loadSample() {
     setValues(sampleApplicantForm);
     setErrors({});
+    setScoreError("");
+    setResult(null);
     setNotice("Synthetic sample loaded. Do not enter real personal information.");
   }
 
@@ -146,11 +207,36 @@ export default function ScorePage() {
           information.
         </p>
         <p className="integration-note">
-          This 14-field form is not yet compatible with the active full-input
-          API. Submitting validates the form only; no values are sent.
+          Research-only 14-field candidate. Its holdout ROC-AUC and average
+          precision (0.691 and 0.175) were below the full-input model (0.759
+          and 0.251), and this candidate has not had a separate fairness audit.
+          Do not use its output for real lending decisions.
         </p>
       </header>
 
+      {!hasMounted || isAuthLoading ? (
+        <section className="model-message" role="status">
+          Checking your session…
+        </section>
+      ) : !user ? (
+        <section className="model-message" aria-labelledby="score-signin-title">
+          <h2 id="score-signin-title">Sign in to score an applicant</h2>
+          <p>
+            Sign in using the workspace account control. Scoring is available
+            to Analysts and Risk Managers.
+          </p>
+        </section>
+      ) : user.must_change_password ? (
+        <section className="model-message" role="alert">
+          <h2>Password change required</h2>
+          <p>Change your initial password before requesting a score.</p>
+        </section>
+      ) : !canScore ? (
+        <section className="model-message model-message-error" role="alert">
+          <h2>Access restricted</h2>
+          <p>Scoring is available to Analysts and Risk Managers.</p>
+        </section>
+      ) : (
       <div className="score-layout">
         <div className="score-form-column">
           <form className="applicant-form" noValidate onSubmit={handleSubmit}>
@@ -159,6 +245,12 @@ export default function ScorePage() {
                 {errorCount === 1
                   ? "Please correct the highlighted field. Focus moved to the first error."
                   : `Please correct the ${errorCount} highlighted fields. Focus moved to the first error.`}
+              </div>
+            )}
+
+            {scoreError && (
+              <div className="form-error-summary" role="alert">
+                {scoreError}
               </div>
             )}
 
@@ -171,8 +263,12 @@ export default function ScorePage() {
             ))}
 
             <div className="form-actions">
-              <button className="button button-primary" type="submit">
-                Score applicant
+              <button
+                className="button button-primary"
+                disabled={isScoring}
+                type="submit"
+              >
+                {isScoring ? "Requesting score…" : "Score applicant"}
               </button>
               <button
                 className="button button-secondary"
@@ -201,9 +297,9 @@ export default function ScorePage() {
             to support the project&apos;s documented fairness-aware research.
           </p>
         </div>
-        <ScoreResultPanel />
+        <ScoreResultPanel result={result} />
       </div>
-
+      )}
     </div>
   );
 }

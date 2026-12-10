@@ -46,23 +46,29 @@ system.
 1. Open **Score applicant**.
 2. Use the synthetic sample or enter only synthetic/approved test values.
 3. Review required, optional and invalid-field behavior.
-4. Explain that this form validates the compact 14-field request shape, but the
-   active API pipelines still require the full feature set.
-5. Do not present a result: CL-042 and CL-043 remain incomplete until the
-   compact form-model candidates are integrated and a lower risk-band cut-off is
-   defined.
+4. Submit the sample. The UI sends the 14 form fields to `POST /predict` and
+   displays the actual backend probability and SHAP reasons.
+5. Explain that this is a separate compact research candidate, not the active
+   full-input model. Its holdout ROC-AUC/average precision were 0.691/0.175,
+   compared with 0.759/0.251 for the full-input model, and its own fairness
+   audit remains outstanding. Do not use the output for real lending decisions.
+6. If the API is stopped, confirm that the page shows an explicit backend-
+   unavailable error instead of a score.
 
-For an API-backed full-model demonstration, send a payload containing the
-active model schema to `POST /score` with a valid account bearer token or an
-API key carrying the `score` scope.
+The API boundary is `POST /predict` with an Analyst or Risk Manager bearer
+token (or an API key with the `score` scope). The JSON body contains `variant`
+(`standard` or `thin_file`) and an `applicant` object with the 14 form fields.
+The backend validates categories, ranges, and unexpected fields, then returns
+the default probability, fixed 0.5 research threshold, model version, and
+explanation reasons. The request and response are visible in the browser's
+network panel and are not fabricated by the frontend.
 
 ## 3. Thin-file mode
 
-1. Open **Compare modes** only when the compact/app-input integration is complete.
-2. Before integration, explain that the UI does not currently submit the compact
-   sample to both active model variants.
-3. At the API level, `POST /score/compare` is still restricted to the existing
-   full-input model pipeline and no form-model result should be invented.
+1. `POST /predict` accepts `standard` and `thin_file` form-candidate variants.
+2. The score page currently submits the standard variant; a user-facing
+   thin-file comparison is still pending.
+3. `POST /score/compare` remains reserved for the active full-input models.
 
 ## 4. Batch scoring
 

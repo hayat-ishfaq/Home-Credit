@@ -9,9 +9,16 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.db import Base
-from backend.app.db.models import AuditLog, Application, BatchJob, Prediction, User
+from backend.app.db.models import (
+    AuditLog,
+    Application,
+    BatchJob,
+    ModelVersion,
+    Prediction,
+    User,
+)
 from backend.app.db.session import get_session
-from backend.app.main import app, model_loader
+from backend.app.main import app, form_model_loader, model_loader
 from backend.app.security.auth import mint_access_token
 from backend.app.security.authorization import validate_route_permissions
 
@@ -124,6 +131,70 @@ class ScoreEndpointTests(unittest.TestCase):
         frame = pd.read_csv(project_data, nrows=1)
         frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
         return frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
+
+    @staticmethod
+    def form_applicant():
+        return {
+            "AMT_CREDIT": 500000,
+            "AMT_GOODS_PRICE": 450000,
+            "AMT_INCOME_TOTAL": 250000,
+            "DAYS_EMPLOYED": -1461,
+            "NAME_EDUCATION_TYPE": "Higher education",
+            "OCCUPATION_TYPE": "Core staff",
+            "ORGANIZATION_TYPE": "Business Entity Type 3",
+            "NAME_HOUSING_TYPE": "House / apartment",
+            "EXT_SOURCE_1": 0.62,
+            "DAYS_BIRTH": -12419,
+            "CODE_GENDER": "F",
+            "FLAG_OWN_CAR": "Y",
+            "NAME_FAMILY_STATUS": "Married",
+            "DAYS_ID_PUBLISH": -1096,
+        }
+
+    def test_predict_scores_the_compact_form_model_and_records_history(self):
+        response = self.client.post(
+            "/predict",
+            json={"applicant": self.form_applicant()},
+            headers=self.authorization("analyst"),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["variant"], "standard")
+        self.assertEqual(payload["model_version"], form_model_loader.metadata["version"])
+        self.assertGreaterEqual(payload["default_probability"], 0.0)
+        self.assertLessEqual(payload["default_probability"], 1.0)
+        self.assertEqual(payload["decision_threshold"], 0.5)
+        self.assertGreaterEqual(len(payload["reasons"]), 1)
+
+        with self.session_factory() as session:
+            prediction = session.scalar(select(Prediction))
+            model_version = session.get(ModelVersion, prediction.model_version_id)
+            self.assertEqual(prediction.source, "single")
+            self.assertEqual(prediction.scored_by_user_id, self.user_ids["analyst"])
+            self.assertTrue(model_version.version_label.startswith("app_input_v1-"))
+
+    def test_predict_rejects_invalid_form_payloads_and_requires_auth(self):
+        headers = self.authorization("analyst")
+        invalid_applicant = self.form_applicant()
+        invalid_applicant["AMT_CREDIT"] = -1
+        unknown_category_applicant = self.form_applicant()
+        unknown_category_applicant["CODE_GENDER"] = "unknown"
+
+        for applicant in (invalid_applicant, unknown_category_applicant):
+            with self.subTest(applicant=applicant):
+                response = self.client.post(
+                    "/predict",
+                    json={"applicant": applicant},
+                    headers=headers,
+                )
+                self.assertEqual(response.status_code, 422)
+
+        unauthenticated = self.client.post(
+            "/predict",
+            json={"applicant": self.form_applicant()},
+        )
+        self.assertEqual(unauthenticated.status_code, 401)
 
     def test_score_rejects_extra_top_level_fields(self):
         response = self.client.post(

@@ -38,13 +38,13 @@ export function ScoreResultPanel({
           </span>
           <h3>No score yet</h3>
           <p>
-            A probability and explanations will appear here after scoring is
-            connected to the 14-field form.
+            Submit a valid synthetic form to request a probability and
+            explanation from the compact research model.
           </p>
         </div>
         <p className="result-panel-note">
-          The current API requires full model inputs. This panel does not create
-          or display sample predictions.
+          No sample prediction is fabricated. A score appears only after the
+          backend returns a response.
         </p>
         <p className="result-disclaimer">
           Decision support only. Trained on a public dataset. Not for real
@@ -60,6 +60,8 @@ export function ScoreResultPanel({
   const thresholdPercent = threshold * 100;
   const isHighRisk = result.prediction === 1;
   const displayedModelVersion = modelVersion ?? result.model_version;
+  const modelMode =
+    result.variant === "thin_file" ? "Thin-file form" : "Standard form";
   const maxContribution = Math.max(
     0,
     ...result.reasons.map((reason) => Math.abs(reason.shap_value)),
@@ -77,7 +79,7 @@ export function ScoreResultPanel({
           <h2 id="score-result-title">Score result</h2>
         </div>
         <span className="result-mode">
-          {result.variant === "thin_file" ? "Thin-file" : "Standard"}
+          {modelMode}
         </span>
       </div>
 
@@ -133,7 +135,7 @@ export function ScoreResultPanel({
       <dl className="result-metadata">
         <div>
           <dt>Model mode</dt>
-          <dd>{result.variant === "thin_file" ? "Thin-file" : "Standard"}</dd>
+          <dd>{modelMode} candidate</dd>
         </div>
         <div>
           <dt>Model version</dt>
