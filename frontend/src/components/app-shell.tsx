@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AuthControls } from "@/components/auth-controls";
+import { useAuth } from "@/components/auth-provider";
 
 const navigation = [
   { label: "Overview", href: "/" },
@@ -20,6 +21,7 @@ const navigation = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <div className="app-frame">
@@ -42,27 +44,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="nav-label">WORKSPACE</p>
         <nav aria-label="Main navigation" id="main-navigation">
           <ul className="nav-list">
-            {navigation.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+            {navigation
+              .filter(
+                (item) =>
+                  item.href !== "/admin/users" ||
+                  (user?.role === "admin" && !user.must_change_password),
+              )
+              .map((item) => {
+                const isActive =
+                  item.href === "/admin/users"
+                    ? pathname.startsWith("/admin/")
+                    : item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
 
-              return (
-                <li key={item.href}>
-                  <Link
-                    aria-current={isActive ? "page" : undefined}
-                    className="nav-link"
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <span aria-hidden="true" className="nav-indicator" />
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+                return (
+                  <li key={item.href}>
+                    <Link
+                      aria-current={isActive ? "page" : undefined}
+                      className="nav-link"
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span aria-hidden="true" className="nav-indicator" />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </nav>
 

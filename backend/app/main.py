@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from .db.models import BatchJob, ModelVersion, User
 from .db.session import get_session
 from .routers.api_keys import router as api_keys_router
+from .routers.admin_users import router as admin_users_router
 from .routers.audit import router as audit_router
 from .routers.auth import router as auth_router
 from .routers.history import router as history_router
@@ -64,7 +65,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Accept", "Authorization", "Content-Type", "X-API-Key"],
 )
 
@@ -74,6 +75,7 @@ scoring_service = ScoringService(model_loader)
 app.state.model_loader = model_loader
 app.include_router(audit_router)
 app.include_router(api_keys_router)
+app.include_router(admin_users_router)
 app.include_router(auth_router)
 app.include_router(history_router)
 app.include_router(model_info_router)

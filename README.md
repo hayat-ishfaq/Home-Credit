@@ -232,6 +232,14 @@ after applying migrations by securely setting `ADMIN_EMAIL` and
 `python -m backend.app.security.bootstrap_admin`. The initial password must be
 changed after login.
 
+Administrators can provision accounts through `POST /admin/users`, list and
+filter them through `GET /admin/users`, and change roles or active status with
+`PATCH /admin/users/{user_id}`. Account creation requires a strong temporary
+password and forces the user to change it at first sign-in. Administrators
+cannot demote or deactivate their own account. Deactivation revokes the user's
+refresh sessions and active API keys; reactivation does not restore revoked
+keys.
+
 CL-061 enforces the documented role matrix on every API route and rejects routes
 that lack an explicit access policy. Risk Managers and Analysts may use
 `POST /score`, `POST /score/compare` and `POST /score/batch`; Administrators
@@ -261,15 +269,26 @@ database-backed atomic fixed-window counters shared across SQLite/PostgreSQL
 workers and return HTTP 429 with `Retry-After`. Login failures retain their
 separate account/IP lockout policy.
 
+## Admin screens
+
+The Admin navigation entry is visible only to signed-in administrators. The
+`/admin/users` page provisions accounts, filters the user list, changes roles,
+and deactivates or reactivates accounts. `/admin/api-keys` lists key metadata
+and owners and allows an Admin to revoke any key; key secrets are never
+available from this page and Admins cannot create scoring keys for others.
+`/admin/audit-logs` is read-only and supports actor/action filters.
+
 ## Audit logs
 
 `GET /admin/audit-logs` is a read-only, Admin-only endpoint with pagination and
-optional user/action filters. The current backend records successful and failed
-sign-ins, cost-setting changes, API-key creation/revocation, and successful or
-failed batch scoring. Entries include the actor ID when known, action, target,
-source IP and non-applicant event details; login email addresses and applicant
-feature values are not stored in audit details. User/role administration is
-not implemented yet, so those audit events remain future work.
+optional user/action filters. The backend records successful and failed
+sign-ins, user creation/activation/deactivation and role changes, cost-setting
+changes, API-key creation/revocation, and successful or failed batch scoring.
+Entries include the actor ID when known, action, target, source IP and
+non-applicant event details; passwords, login email addresses and applicant
+feature values are not stored in audit details. API-key revocations caused by
+account deactivation are also audited. Audit records cannot be edited through
+the application.
 
 ## Prediction history
 

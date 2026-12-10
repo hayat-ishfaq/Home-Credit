@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 53 of 72 items (74%)
+**Overall completion:** 55 of 72 items (76%)
 
 ---
 
@@ -25,17 +25,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 8 | 11 | 73% | In progress |
-| E5: Security and Access | 4 | 6 | 67% | In progress |
+| E4: Frontend | 9 | 11 | 82% | In progress |
+| E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **53** | **72** | **74%** | |
+| **Total** | **55** | **72** | **76%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
-3. Finish CL-064 event coverage when user/role administration is implemented; login, settings, batch, and API-key events are now covered.
+3. Resume CL-001 before CL-065 repository hygiene/publishing work; GitHub publishing remains paused.
+4. CL-070 Dockerfiles and Docker Compose is the next unblocked implementation ticket.
 
 ## Checklists
 
@@ -112,7 +113,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-047** Model information page (P2, S)
 - [x] **CL-048** Fairness dashboard (P2, M)
 - [x] **CL-049** Dashboard home (P2, S)
-- [ ] **CL-050** Admin screens (P2, M)
+- [x] **CL-050** Admin screens (P2, M)
 
 ### E5: Security and Access
 
@@ -120,7 +121,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-061** Role-based access control (P1, M)
 - [x] **CL-062** API keys and rate limiting (P2, M)
 - [x] **CL-063** Upload limits and CSV sanitization (P1, S)
-- [ ] **CL-064** Audit logging (P2, S)
+- [x] **CL-064** Audit logging (P2, S)
 - [ ] **CL-065** Secrets and repository hygiene (P0, S)
 
 ### E6: DevOps and Quality
@@ -142,6 +143,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-10 | Admin-created users receive an Admin-supplied temporary password and must change it at first sign-in | User-selected CL-050 account-provisioning policy; plaintext credentials are excluded from audit events |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |
@@ -345,9 +347,9 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-046 is complete: the authenticated cost-and-threshold screen compares standard and thin-file variants, explores the 0.01 holdout sweep with an illustrative cost curve, displays the selected confusion matrix, and lets Risk Managers save versioned thresholds and cost ratios. Added `GET /settings/cost/analysis`, which serves provenance-checked aggregate counts only; no applicant-level values or automatically recommended threshold are exposed. Frontend lint/build and all seven cost-settings API tests pass.
 - CL-044 is complete: the role-restricted `/batch` page downloads exact-schema templates, validates UTF-8 CSVs in-browser, reports rejected rows, scores valid rows only after an explicit action, and displays/downloads aligned results without applicant feature values. Added authenticated `GET /score/schema` from the active model pipeline; uploads are limited to 5 MB and the API's 100-row maximum. Frontend lint/build, the 16 scoring API tests, and focused CSV parser/export assertions pass.
 - CL-063 is complete for the browser CSV workflow: extension/content-type/UTF-8/schema/row checks reject unsuitable files before scoring, and exported CSV cells are prefixed when formula-like. The existing JSON batch endpoint enforces the stricter 100-applicant limit; applicant features are sent only when the user explicitly starts scoring and are not persisted by the API.
-- CL-064 audit logging is in progress: added an Admin-only, paginated, read-only audit endpoint and transactional events for sign-in success/failure, cost-setting changes, batch scoring success/failure, and API-key creation/revocation. User/role actions remain pending because those management operations are not implemented yet; CL-064 stays unchecked until all SEC-70 events are covered. Focused audit and related API tests pass.
+- CL-064 is complete: the Admin-only, paginated, read-only audit API records sign-in success/failure, user creation/activation/deactivation, role changes, cost-setting changes, API-key creation/revocation, and batch scoring success/failure with actor, target, time, and source IP. Passwords and applicant features are excluded; the application exposes no audit-edit operation.
 - CL-062 is complete: Risk Managers and Analysts create, list, and revoke their own 32-byte-random API keys; Admins can list or revoke any key. Keys are stored as hashes, shown once, scoped to score/batch routes, and accepted only through `X-API-Key`. Added database-backed atomic per-IP, per-key, and per-endpoint fixed-window quotas (120/IP, 60/key, 30 score/key, 10 batch/key per minute) with HTTP 429 and `Retry-After`. Key creation/revocation is audited. Migration, lifecycle/scope/rate-limit tests, and the complete backend suite pass.
-- CL-064 now also records API-key creation/revocation; it remains open until user creation, deactivation, and role-change operations are added and audited.
+- CL-050 is complete: Admin-only `/admin/users`, `/admin/api-keys`, and `/admin/audit-logs` screens provide account provisioning/search/role/status management, key oversight/revocation, and read-only event review. Admin-created accounts require a strong temporary password and forced change at first sign-in. Deactivation revokes refresh sessions and API keys; Administrators cannot demote or deactivate their own account. The frontend hides Admin navigation from non-Admins and uses authenticated, no-store requests. Frontend lint/build and all 61 backend tests (26 subtests) pass.
 
 ### Template for later weeks
 
