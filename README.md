@@ -46,6 +46,7 @@ python -m src.ml.splits
 python -m src.ml.model_selection
 python -m src.ml.research_benchmark
 python -m src.ml.base_paper_replication
+python -m src.ml.imbalance_comparison
 python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
@@ -73,6 +74,10 @@ SMOTE before an 80/20 split to reproduce the ticketed paper protocol. It
 reports accuracy beside the leakage-safe holdout accuracy, but the resampled
 test set has a different class balance; this leakage-prone result is for
 method comparison only and must not be used for model selection or production.
+`src.ml.imbalance_comparison` compares no resampling, fold-specific XGBoost
+class weighting, SMOTE and random undersampling on the same repeated folds.
+Resampling and class-weight calculation use training-fold data only; validation
+folds retain the natural class balance.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata

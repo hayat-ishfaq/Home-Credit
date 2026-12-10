@@ -1,0 +1,47 @@
+{
+  "created_at_utc": "2026-12-10T11:00:52.191716+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "training_rows": 246008,
+  "holdout_rows": 61503,
+  "holdout_used": false,
+  "application_test_used": false,
+  "cv_strategy": "RepeatedStratifiedKFold",
+  "cv_splits": 3,
+  "cv_repeats": 2,
+  "random_seed": 42,
+  "model": "XGBoost",
+  "model_parameters": {
+    "n_estimators": 250,
+    "learning_rate": 0.05,
+    "max_depth": 5,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9,
+    "eval_metric": "logloss",
+    "tree_method": "hist",
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "strategies": {
+    "none": "No class weighting or resampling.",
+    "class_weight": "XGBoost scale_pos_weight = negative/positive count in each training fold.",
+    "smote": "Default SMOTE, applied to each preprocessed training fold only.",
+    "undersampling": "RandomUnderSampler, applied to each preprocessed training fold only."
+  },
+  "validation_distribution": "Original, naturally imbalanced fold labels.",
+  "metrics": [
+    "roc_auc",
+    "pr_auc",
+    "ks",
+    "brier",
+    "accuracy"
+  ],
+  "aggregation": "mean and sample standard deviation across the six CV folds",
+  "leakage_safe": true,
+  "fold_results_file": "imbalance_handling_folds.csv",
+  "summary_file": "imbalance_handling_summary.csv",
+  "scikit_learn_version": "1.7.2",
+  "xgboost_version": "3.4.1",
+  "imbalanced_learn_version": "0.14.2"
+}
