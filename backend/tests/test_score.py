@@ -310,6 +310,59 @@ class ScoreEndpointTests(unittest.TestCase):
             200,
         )
 
+    def test_model_information_returns_metrics_and_calibration_to_account_roles(self):
+        self.assertEqual(self.client.get("/models").status_code, 401)
+
+        for role in ("admin", "risk_manager", "analyst"):
+            with self.subTest(role=role):
+                response = self.client.get(
+                    "/models",
+                    headers=self.authorization(role),
+                )
+                self.assertEqual(response.status_code, 200)
+                payload = response.json()
+                self.assertEqual(
+                    payload["version"],
+                    model_loader.metadata["version"],
+                )
+                self.assertEqual(set(payload["variants"]), {"standard", "thin_file"})
+                self.assertIn("roc_auc", payload["variants"]["standard"])
+                self.assertGreater(len(payload["calibration_curve"]), 0)
+
+    def test_model_information_fails_closed_on_invalid_report_metrics(self):
+        with patch(
+            "backend.app.routers.model_info._require_float",
+            return_value=1.2,
+        ):
+            response = self.client.get(
+                "/models",
+                headers=self.authorization("admin"),
+            )
+        self.assertEqual(response.status_code, 503)
+
+    def test_fairness_information_is_limited_to_admin_and_risk_manager(self):
+        self.assertEqual(self.client.get("/fairness").status_code, 401)
+
+        for role in ("admin", "risk_manager"):
+            with self.subTest(role=role):
+                response = self.client.get(
+                    "/fairness",
+                    headers=self.authorization(role),
+                )
+                self.assertEqual(response.status_code, 200)
+                payload = response.json()
+                self.assertEqual(payload["holdout_row_count"], 61503)
+                self.assertGreater(len(payload["group_metrics"]), 0)
+                self.assertGreater(len(payload["gap_summaries"]), 0)
+
+        self.assertEqual(
+            self.client.get(
+                "/fairness",
+                headers=self.authorization("analyst"),
+            ).status_code,
+            403,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

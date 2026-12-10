@@ -150,7 +150,11 @@ thin-file result excludes the three `EXT_SOURCE` features.
 `POST /score/batch` scores 1–100 applicants per request using one selected
 variant. A request with any invalid applicant fails as a whole; partial results
 are not returned. Each score response includes the active model version from
-the verified model metadata.
+the verified model metadata. `GET /models` returns active model metadata,
+aggregate evaluation metrics and calibration curves to Admins, Risk Managers
+and Analysts. `GET /fairness` returns aggregate fairness group metrics and gap
+summaries to Admins and Risk Managers only. Both endpoints verify that the
+stored reports match the active model's source and split provenance.
 
 ## Frontend
 
@@ -257,9 +261,9 @@ cost ratio and the scoring default threshold of 0.5. These are research/demo
 defaults, not real lending costs. The ratio is stored as the Risk Manager's
 cost preference; changing it does not automatically optimize a threshold from
 holdout data. The live expected-cost recommendation UI (CL-046) and a separate
-lower risk-band cut-off remain future work. Model-information and fairness
-endpoints and API-key client access (CL-039, CL-062) are also pending. Keep the
-API private until the remaining controls and deployment security are complete.
+lower risk-band cut-off remain future work. API-key client access (CL-062) is
+also pending. Keep the API private until the remaining controls and deployment
+security are complete.
 
 ## Model files
 

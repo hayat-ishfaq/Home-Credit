@@ -12,6 +12,7 @@ from .db.models import BatchJob, ModelVersion, User
 from .db.session import get_session
 from .routers.auth import router as auth_router
 from .routers.history import router as history_router
+from .routers.model_info import router as model_info_router
 from .routers.settings import router as settings_router
 from .schemas.score import (
     BatchScoreRequest,
@@ -44,8 +45,10 @@ app = FastAPI(
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
+app.state.model_loader = model_loader
 app.include_router(auth_router)
 app.include_router(history_router)
+app.include_router(model_info_router)
 app.include_router(settings_router)
 
 

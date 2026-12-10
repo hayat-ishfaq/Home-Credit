@@ -4,8 +4,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
-**Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete; E4 Frontend in progress
-**Overall completion:** 44 of 72 items (61%)
+**Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
+**Overall completion:** 45 of 72 items (63%)
 
 ---
 
@@ -24,12 +24,12 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
-| E3: Backend and API | 9 | 10 | 90% | In progress |
+| E3: Backend and API | 10 | 10 | 100% | Complete |
 | E4: Frontend | 2 | 11 | 18% | In progress |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **44** | **72** | **61%** | |
+| **Total** | **45** | **72** | **63%** | |
 
 ## Next actions
 
@@ -97,7 +97,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-036** Database schema and migrations (P1, M)
 - [x] **CL-037** History endpoints (P1, M)
 - [x] **CL-038** Settings endpoint for cost and threshold (P1, S)
-- [ ] **CL-039** Model information and fairness endpoints (P2, M)
+- [x] **CL-039** Model information and fairness endpoints (P2, M)
 
 ### E4: Frontend
 
@@ -331,6 +331,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-061 is complete for the currently implemented routes. Scoring, comparison and batch routes allow Risk Managers and Analysts and deny Admins; authenticated routes require a live account with the current database role, and forced-password-change accounts cannot use normal protected functionality. Health and authentication-session endpoints declare explicit public policies; interactive API documentation requires authentication. Startup validation rejects any API route without exactly one policy. Tests cover each scoring role, denied Admin and anonymous access, forced password change, immediate role-change enforcement, protected documentation and deny-by-default validation.
 - CL-037 is complete for the current API data model. Successful single, compare and batch scoring requests now persist prediction results, model versions, source, timestamps and owner IDs; applicant features are represented only by their SHA-256 hash. `GET /predictions` supports ID search, date, model variant, source and binary-outcome filters with bounded pagination; prediction details include reason codes. Analysts see only their own predictions and batch jobs, Risk Managers can see all, Admins are denied, and foreign object IDs return a generic 404. Migration `ea1dcab862fa` adds prediction source and batch-job linkage. Risk-band filtering remains deferred until the product defines a lower band cut-off; no arbitrary boundary was introduced.
 - CL-038 is complete: `GET /settings/cost` is available to all account roles and Risk-Manager-only `PUT /settings/cost` appends versioned cost-ratio and threshold values to the existing settings table. The latest threshold is applied to single, compare and batch scoring and saved on every prediction. Version 0 reports the existing 0.5 scorer default and the illustrative 5:1 ratio used by the threshold-analysis script; these are not real lending costs. The endpoint stores the Risk Manager's ratio but does not optimize thresholds from holdout data. Tests cover role permissions, validation, append-only versions and threshold propagation.
+- CL-039 is complete: `GET /models` returns verified active-model metadata, aggregate variant metrics and calibration curves to Admins, Risk Managers and Analysts. `GET /fairness` returns aggregate fairness group metrics and gap summaries to Admins and Risk Managers only. Both routes require authentication, validate stored report provenance against the active model metadata, and fail closed with 503 if report content is missing or invalid. API tests cover each model-information role, fairness role restrictions, authentication, report values, invalid metrics and response schemas; all 39 backend tests pass.
 - CL-040 is complete: scaffolded a TypeScript, Tailwind and Next.js App Router frontend with a responsive sidebar, mobile menu, design tokens, accessible focus/skip navigation, a research-safe starter dashboard and a typed API request helper. The helper accepts caller-supplied access tokens without persisting them and maps 401, 403, 422, 429 and server errors to user-facing messages. `npm run lint` and `npm run build` passed; a browser smoke check confirmed the dashboard renders and the mobile navigation opens without horizontal overflow. Feature routes are reserved for later frontend tickets.
 - CL-041 is complete: added the complete CL-027 14-field applicant form, with required/optional labels, training-data category options, input bounds, blur/submit validation, inline errors, first-invalid-field focus, reset, and a synthetic sample. The age, employment and ID-issue year values are converted to negative day counts; blank optional fields become `null`. The form performs no API request because the active backend requires the full model feature set and the compact app-input candidates are not integrated. `npm run lint`, `npm run build`, and browser checks for the 14 controls, invalid-submit focus, valid sample flow, and mobile width passed.
 - CL-042 result-panel UI is implemented but remains incomplete against its end-to-end definition of done. The score page now has a responsive, typed panel with a probability gauge, threshold marker, explainability bars, model-mode/version display and disclaimer. It avoids inventing sample scores or Low/Medium labels. Score responses now include the active model version; completion is still blocked by the 14-field/API mismatch and the undefined lower risk-band cut-off.
