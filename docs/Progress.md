@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 47 of 72 items (65%)
+**Overall completion:** 49 of 72 items (68%)
 
 ---
 
@@ -25,11 +25,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 4 | 11 | 36% | In progress |
+| E4: Frontend | 6 | 11 | 55% | In progress |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **47** | **72** | **65%** | |
+| **Total** | **49** | **72** | **68%** | |
 
 ## Next actions
 
@@ -106,11 +106,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [ ] **CL-042** Result panel (P0, M)
 - [ ] **CL-043** Thin-file switch and compare view (P0, M)
 - [ ] **CL-044** Batch upload screen (P1, M)
-- [ ] **CL-045** History list and detail (P1, M)
+- [x] **CL-045** History list and detail (P1, M)
 - [ ] **CL-046** Cost and threshold screen (P1, M)
 - [x] **CL-047** Model information page (P2, S)
 - [x] **CL-048** Fairness dashboard (P2, M)
-- [ ] **CL-049** Dashboard home (P2, S)
+- [x] **CL-049** Dashboard home (P2, S)
 - [ ] **CL-050** Admin screens (P2, M)
 
 ### E5: Security and Access
@@ -337,6 +337,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-042 result-panel UI is implemented but remains incomplete against its end-to-end definition of done. The score page now has a responsive, typed panel with a probability gauge, threshold marker, explainability bars, model-mode/version display and disclaimer. It avoids inventing sample scores or Low/Medium labels. Score responses now include the active model version; completion is still blocked by the 14-field/API mismatch and the undefined lower risk-band cut-off.
 - CL-047 is complete: the authenticated `/models` page displays the active model version and provenance-backed metadata, both variants' aggregate holdout metrics, an accessible before/after calibration chart and explicit known limits. Added shared sign-in, session restoration and logout controls; access tokens remain in memory and refresh tokens stay in the HttpOnly cookie. Credentialed CORS is restricted to configured explicit frontend origins. Frontend lint/build and all 40 backend tests pass.
 - CL-048 is complete: the `/fairness` dashboard is limited in the UI to Admins and Risk Managers and consumes the protected aggregate fairness endpoint. Selectors compare gender or age-band groups, model variants, and approval/TPR/FPR; accessible charts, group-level tables, max-minus-min gaps, minimum-size exclusions and explanatory caveats are shown without pass/fail judgments or applicant-level data. Frontend lint/build passed; browser checks covered selectors, null-rate handling, role restriction and mobile width.
+- CL-045 is complete: `/history` uses the owner-scoped prediction endpoint for ID search, model/source/outcome/date filters and pagination; read-only detail pages show saved prediction metadata and reason codes without applicant inputs. Analysts and Risk Managers can access history; Admins are denied in the UI as well as by the API. Frontend lint and production build pass.
+- CL-049 is complete: the dashboard keeps its quick actions and now loads active model metadata and the current versioned threshold from authenticated endpoints. The recent-predictions widget requests only the first five records for Analysts and Risk Managers, linking to read-only details; Admins and signed-out users are not sent prediction-history requests. Loading, error, empty, password-change and role-restricted states are explicit. Frontend lint and production build pass.
 
 ### Template for later weeks
 

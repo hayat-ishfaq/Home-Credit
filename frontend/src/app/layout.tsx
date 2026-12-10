@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
@@ -20,7 +21,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <AuthProvider>
-          <AppShell>{children}</AppShell>
+          <Suspense
+            fallback={
+              <main className="main-content" role="status">
+                Loading CreditLens workspace…
+              </main>
+            }
+          >
+            <AppShell>{children}</AppShell>
+          </Suspense>
         </AuthProvider>
       </body>
     </html>
