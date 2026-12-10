@@ -1,0 +1,288 @@
+{
+  "created_at_utc": "2026-12-10T07:34:11.821690+00:00",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "random_seed": 42,
+  "holdout_rows": 61503,
+  "holdout_used_only_for_final_evaluation": true,
+  "cost_assumption": "Illustrative unit costs; real applicant-review and default-loss costs must be confirmed.",
+  "cost_profiles": {
+    "equal_cost": [
+      1.0,
+      1.0
+    ],
+    "fn_cost_5x": [
+      1.0,
+      5.0
+    ],
+    "fn_cost_10x": [
+      1.0,
+      10.0
+    ]
+  },
+  "threshold_grid": [
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29,
+    0.3,
+    0.31,
+    0.32,
+    0.33,
+    0.34,
+    0.35,
+    0.36,
+    0.37,
+    0.38,
+    0.39,
+    0.4,
+    0.41,
+    0.42,
+    0.43,
+    0.44,
+    0.45,
+    0.46,
+    0.47,
+    0.48,
+    0.49,
+    0.5,
+    0.51,
+    0.52,
+    0.53,
+    0.54,
+    0.55,
+    0.56,
+    0.57,
+    0.58,
+    0.59,
+    0.6,
+    0.61,
+    0.62,
+    0.63,
+    0.64,
+    0.65,
+    0.66,
+    0.67,
+    0.68,
+    0.69,
+    0.7,
+    0.71,
+    0.72,
+    0.73,
+    0.74,
+    0.75,
+    0.76,
+    0.77,
+    0.78,
+    0.79,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.84,
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98,
+    0.99
+  ],
+  "optimal_thresholds": [
+    {
+      "variant": "standard",
+      "cost_profile": "equal_cost",
+      "threshold": 0.72,
+      "tn": 56493,
+      "fp": 45,
+      "fn": 4872,
+      "tp": 93,
+      "accuracy": 0.9200526803570558,
+      "precision": 0.6739130434782609,
+      "recall": 0.018731117824773415,
+      "f1": 0.03644914756025867,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 1.0,
+      "total_cost": 4917.0,
+      "cost_per_applicant": 0.07994731964294424,
+      "confusion_matrix": [
+        [
+          56493,
+          45
+        ],
+        [
+          4872,
+          93
+        ]
+      ]
+    },
+    {
+      "variant": "standard",
+      "cost_profile": "fn_cost_5x",
+      "threshold": 0.13,
+      "tn": 51509,
+      "fp": 5029,
+      "fn": 3130,
+      "tp": 1835,
+      "accuracy": 0.867339804562379,
+      "precision": 0.2673368298368298,
+      "recall": 0.36958710976837866,
+      "f1": 0.3102544593794911,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 5.0,
+      "total_cost": 20679.0,
+      "cost_per_applicant": 0.33622750109750743,
+      "confusion_matrix": [
+        [
+          51509,
+          5029
+        ],
+        [
+          3130,
+          1835
+        ]
+      ]
+    },
+    {
+      "variant": "standard",
+      "cost_profile": "fn_cost_10x",
+      "threshold": 0.07,
+      "tn": 41144,
+      "fp": 15394,
+      "fn": 1702,
+      "tp": 3263,
+      "accuracy": 0.7220298196835927,
+      "precision": 0.17489414160904754,
+      "recall": 0.6572004028197381,
+      "f1": 0.27626788586910506,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 10.0,
+      "total_cost": 32414.0,
+      "cost_per_applicant": 0.527031201729997,
+      "confusion_matrix": [
+        [
+          41144,
+          15394
+        ],
+        [
+          1702,
+          3263
+        ]
+      ]
+    },
+    {
+      "variant": "thin_file",
+      "cost_profile": "equal_cost",
+      "threshold": 0.85,
+      "tn": 56537,
+      "fp": 1,
+      "fn": 4964,
+      "tp": 1,
+      "accuracy": 0.9192722306228964,
+      "precision": 0.5,
+      "recall": 0.0002014098690835851,
+      "f1": 0.0004026575397624321,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 1.0,
+      "total_cost": 4965.0,
+      "cost_per_applicant": 0.08072776937710356,
+      "confusion_matrix": [
+        [
+          56537,
+          1
+        ],
+        [
+          4964,
+          1
+        ]
+      ]
+    },
+    {
+      "variant": "thin_file",
+      "cost_profile": "fn_cost_5x",
+      "threshold": 0.14,
+      "tn": 52127,
+      "fp": 4411,
+      "fn": 3654,
+      "tp": 1311,
+      "accuracy": 0.8688681852917743,
+      "precision": 0.22911569381335198,
+      "recall": 0.26404833836858005,
+      "f1": 0.2453448114531674,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 5.0,
+      "total_cost": 22681.0,
+      "cost_per_applicant": 0.3687787587597353,
+      "confusion_matrix": [
+        [
+          52127,
+          4411
+        ],
+        [
+          3654,
+          1311
+        ]
+      ]
+    },
+    {
+      "variant": "thin_file",
+      "cost_profile": "fn_cost_10x",
+      "threshold": 0.08,
+      "tn": 41870,
+      "fp": 14668,
+      "fn": 2215,
+      "tp": 2750,
+      "accuracy": 0.7254930653789246,
+      "precision": 0.1578826501320473,
+      "recall": 0.553877139979859,
+      "f1": 0.24572219988384042,
+      "false_positive_cost": 1.0,
+      "false_negative_cost": 10.0,
+      "total_cost": 36818.0,
+      "cost_per_applicant": 0.5986374648391135,
+      "confusion_matrix": [
+        [
+          41870,
+          14668
+        ],
+        [
+          2215,
+          2750
+        ]
+      ]
+    }
+  ]
+}

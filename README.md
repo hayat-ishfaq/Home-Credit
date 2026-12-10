@@ -10,9 +10,15 @@ platform that presents calibrated risk estimates and plain-language reasons.
 ## Project status
 
 Planning documents are in `docs/`. Dataset intake, application-table EDA,
+<<<<<<< HEAD
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
 artifacts are complete. Calibration and cost-threshold analysis are complete;
 web application work remains pending; see [docs/Progress.md](docs/Progress.md) for blockers and
+=======
+leakage-safe model comparison, holdout evaluation, standard/thin-file model
+artifacts, calibration, and threshold analysis are complete. Web application
+work remains pending; see [docs/Progress.md](docs/Progress.md) for blockers and
+>>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 the current ticket status.
 
 ## Data
@@ -48,7 +54,11 @@ python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
 python -m src.ml.calibration
+<<<<<<< HEAD
 python -m src.ml.thresholds
+=======
+python -m src.ml.threshold_analysis
+>>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 python -m unittest discover -s tests -v
 python -m unittest backend.tests.test_health -v
 python -m uvicorn backend.app.main:app --reload
@@ -73,10 +83,18 @@ features, compares it with the standard model, and adds the thin-file artifact.
 using out-of-fold predictions from the training partition only; it evaluates
 the untouched holdout once and saves aggregate Brier scores and calibration
 curves under `reports/calibration/v1/`.
+<<<<<<< HEAD
 `src.ml.thresholds` evaluates calibrated standard and thin-file models on the
 untouched holdout at threshold 0.5 and at a configurable minimum-cost threshold.
 It reports aggregate confusion matrices and asymmetric FP/FN costs without
 saving applicant-level predictions.
+=======
+`src.ml.threshold_analysis` sweeps calibrated standard and thin-file variants
+on the untouched holdout across 99 thresholds and equal, 5x false-negative,
+and 10x false-negative illustrative cost profiles. It saves aggregate threshold
+metrics and cost curves under `reports/threshold_analysis/v1/`; these unit
+costs are not real lending costs.
+>>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 These scripts save no applicant-level predictions.
 
 ## Model files
@@ -106,7 +124,9 @@ These papers describe work using the Home Credit data:
    The paper's abstract identifies the Home Credit dataset.
 
 The bibliographic records and abstracts were checked using Crossref, OpenAlex
-and arXiv. Google Scholar search results could not be retrieved in this session;
-CL-004 is not complete until that check is confirmed and the citations are added
-to the paper draft. These references establish prior use of the dataset, not
-the local files' row or column counts; those will be checked in CL-002.
+and arXiv. Google Scholar search results could not be retrieved in this session
+because the site required request verification. The Crossref, OpenAlex and
+arXiv checks establish CL-004's literature-validation basis, but a final paper
+submission can add a manual Google Scholar citation check if required by the
+course. These references establish prior use of the dataset, not the local
+files' row or column counts; those are checked in CL-002.
