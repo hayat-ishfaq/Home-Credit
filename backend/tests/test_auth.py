@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
 
 from backend.app.db import Base
-from backend.app.db.models import LoginThrottle, RefreshSession, User
+from backend.app.db.models import AuditLog, LoginThrottle, RefreshSession, User
 from backend.app.db.session import get_session
 from backend.app.main import app
 from backend.app.security.auth import hash_password
@@ -105,6 +105,35 @@ class AuthenticationEndpointTests(unittest.TestCase):
         )
         self.assertEqual(identity.status_code, 200)
         self.assertTrue(identity.json()["must_change_password"])
+
+    def test_successful_and_failed_logins_are_audited_without_email_values(self) -> None:
+        failed = self.client.post(
+            "/auth/login",
+            json={"email": "analyst@example.test", "password": "incorrect"},
+        )
+        self.assertEqual(failed.status_code, 401)
+
+        succeeded = self.client.post(
+            "/auth/login",
+            json={"email": "analyst@example.test", "password": self.password},
+        )
+        self.assertEqual(succeeded.status_code, 200)
+
+        with self.session_factory() as session:
+            events = session.scalars(
+                select(AuditLog).order_by(AuditLog.created_at, AuditLog.id)
+            ).all()
+        events_by_action = {event.action: event for event in events}
+        self.assertEqual(
+            set(events_by_action),
+            {"auth.login.failed", "auth.login.succeeded"},
+        )
+        self.assertTrue(all(event.ip_address for event in events))
+        failed_event = events_by_action["auth.login.failed"]
+        succeeded_event = events_by_action["auth.login.succeeded"]
+        self.assertNotIn("analyst@example.test", failed_event.target)
+        self.assertEqual(failed_event.details, {"reason": "invalid_credentials"})
+        self.assertEqual(succeeded_event.user_id, failed_event.user_id)
 
     def test_refresh_rotates_and_logout_revokes_refresh_session(self) -> None:
         login = self.client.post(

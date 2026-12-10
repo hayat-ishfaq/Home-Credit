@@ -15,7 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.db import Base
-from backend.app.db.models import Prediction, Setting, User
+from backend.app.db.models import AuditLog, Prediction, Setting, User
 from backend.app.db.session import get_session
 from backend.app.main import app
 from backend.app.routers import settings as settings_router
@@ -102,6 +102,17 @@ class CostSettingsTests(unittest.TestCase):
         self.assertEqual(risk_manager.json()["cost_ratio"], 10.0)
         self.assertEqual(risk_manager.json()["threshold"], 0.2)
         self.assertIsNotNone(risk_manager.json()["updated_at"])
+        with self.session_factory() as session:
+            event = session.scalar(select(AuditLog))
+            self.assertIsNotNone(event)
+            self.assertEqual(event.action, "settings.cost.updated")
+            self.assertEqual(event.target, "cost_threshold:v1")
+            self.assertEqual(event.user_id, self.user_ids["risk_manager"])
+            self.assertEqual(
+                event.details,
+                {"version": 1, "cost_ratio": 10.0, "threshold": 0.2},
+            )
+            self.assertTrue(event.ip_address)
 
         for role in ("admin", "analyst"):
             denied = self.client.put(

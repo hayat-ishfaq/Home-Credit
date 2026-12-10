@@ -35,6 +35,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
+3. Finish CL-064 event coverage when user/role administration and API-key management are implemented; the existing audit route and event capture cover current login, settings, and batch operations.
 
 ## Checklists
 
@@ -342,6 +343,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-046 is complete: the authenticated cost-and-threshold screen compares standard and thin-file variants, explores the 0.01 holdout sweep with an illustrative cost curve, displays the selected confusion matrix, and lets Risk Managers save versioned thresholds and cost ratios. Added `GET /settings/cost/analysis`, which serves provenance-checked aggregate counts only; no applicant-level values or automatically recommended threshold are exposed. Frontend lint/build and all seven cost-settings API tests pass.
 - CL-044 is complete: the role-restricted `/batch` page downloads exact-schema templates, validates UTF-8 CSVs in-browser, reports rejected rows, scores valid rows only after an explicit action, and displays/downloads aligned results without applicant feature values. Added authenticated `GET /score/schema` from the active model pipeline; uploads are limited to 5 MB and the API's 100-row maximum. Frontend lint/build, the 16 scoring API tests, and focused CSV parser/export assertions pass.
 - CL-063 is complete for the browser CSV workflow: extension/content-type/UTF-8/schema/row checks reject unsuitable files before scoring, and exported CSV cells are prefixed when formula-like. The existing JSON batch endpoint enforces the stricter 100-applicant limit; applicant features are sent only when the user explicitly starts scoring and are not persisted by the API.
+- CL-064 audit logging is in progress: added an Admin-only, paginated, read-only audit endpoint and transactional events for sign-in success/failure, cost-setting changes, and batch scoring success/failure. User/role and API-key event capture remains pending because those management operations are not implemented yet; CL-064 stays unchecked until all SEC-70 events are covered. Focused audit and related API tests pass.
 
 ### Template for later weeks
 

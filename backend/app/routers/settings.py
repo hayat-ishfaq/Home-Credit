@@ -22,6 +22,7 @@ from backend.app.schemas.settings import (
 )
 from backend.app.security.auth import get_current_user
 from backend.app.security.authorization import require_roles
+from backend.app.services.audit import record_audit_event
 from backend.app.services.settings import current_cost_settings, save_cost_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -202,11 +203,24 @@ def get_cost_threshold_analysis(
 )
 def update_cost_settings(
     values: CostSettingsUpdate,
+    request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> CostSettingsResponse:
     try:
         response = save_cost_settings(session, user, values)
+        record_audit_event(
+            session,
+            request,
+            action="settings.cost.updated",
+            target=f"cost_threshold:v{response.version}",
+            user_id=user.id,
+            details={
+                "version": response.version,
+                "cost_ratio": response.cost_ratio,
+                "threshold": response.threshold,
+            },
+        )
         session.commit()
     except IntegrityError as exc:
         session.rollback()

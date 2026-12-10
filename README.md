@@ -244,6 +244,16 @@ account.
 The current user role is loaded from the database for each authenticated
 request, so role changes apply immediately rather than waiting for token expiry.
 
+## Audit logs
+
+`GET /admin/audit-logs` is a read-only, Admin-only endpoint with pagination and
+optional user/action filters. The current backend records successful and failed
+sign-ins, cost-setting changes, and successful or failed batch scoring. Entries
+include the actor ID when known, action, target, source IP and non-applicant
+event details; login email addresses and applicant feature values are not
+stored in audit details. User/role administration and API-key actions are not
+implemented yet, so their corresponding audit events remain future work.
+
 ## Prediction history
 
 `GET /predictions` provides paginated history with ID search and date, model

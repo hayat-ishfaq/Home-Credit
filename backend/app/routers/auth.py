@@ -39,6 +39,7 @@ from backend.app.security.auth import (
     verify_dummy_password,
 )
 from backend.app.security.authorization import public_endpoint, require_roles
+from backend.app.services.audit import record_audit_event
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 _ALL_ROLES = ("admin", "risk_manager", "analyst")
@@ -77,6 +78,14 @@ def login(
 ) -> TokenResponse:
     email = normalize_email(payload.email)
     if "@" not in email or any(character.isspace() for character in email):
+        record_audit_event(
+            session,
+            request,
+            action="auth.login.failed",
+            target="authentication",
+            details={"reason": "invalid_credentials"},
+        )
+        session.commit()
         raise _invalid_credentials()
     identifiers = _login_identifiers(email, request)
     now = _now_utc()
@@ -86,6 +95,14 @@ def login(
         raise _auth_not_configured() from exc
 
     if _is_locked(session, identifiers, now):
+        record_audit_event(
+            session,
+            request,
+            action="auth.login.failed",
+            target="authentication",
+            details={"reason": "throttled"},
+        )
+        session.commit()
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Invalid email or password.",
@@ -100,6 +117,14 @@ def login(
     )
     if user is None or not user.is_active or not valid_password:
         _record_failure(session, identifiers, now)
+        record_audit_event(
+            session,
+            request,
+            action="auth.login.failed",
+            target=str(user.id) if user is not None else "unknown_account",
+            user_id=user.id if user is not None else None,
+            details={"reason": "invalid_credentials"},
+        )
         session.commit()
         raise _invalid_credentials()
 
@@ -112,6 +137,13 @@ def login(
     except RuntimeError as exc:
         session.rollback()
         raise _auth_not_configured() from exc
+    record_audit_event(
+        session,
+        request,
+        action="auth.login.succeeded",
+        target=str(user.id),
+        user_id=user.id,
+    )
     session.commit()
     set_refresh_cookie(response, refresh_token)
     return TokenResponse(

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from .db.models import BatchJob, ModelVersion, User
 from .db.session import get_session
+from .routers.audit import router as audit_router
 from .routers.auth import router as auth_router
 from .routers.history import router as history_router
 from .routers.model_info import router as model_info_router
@@ -35,6 +36,7 @@ from .security.authorization import (
     validate_route_permissions,
 )
 from .services.history import record_predictions
+from .services.audit import record_audit_event
 from .services.model_loader import ModelLoader
 from .services.settings import current_cost_settings
 from .services.scoring import ScoringService
@@ -69,6 +71,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
 app.state.model_loader = model_loader
+app.include_router(audit_router)
 app.include_router(auth_router)
 app.include_router(history_router)
 app.include_router(model_info_router)
@@ -272,14 +275,15 @@ def score_compare(
     dependencies=[require_roles("risk_manager", "analyst")],
 )
 def score_batch(
-    request: BatchScoreRequest,
+    payload: BatchScoreRequest,
+    http_request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> BatchScoreResponse:
     """Score one to 100 applicants with the requested model variant."""
     try:
         cost_settings = current_cost_settings(session)
-        result = scoring_service.score_batch(request, cost_settings.threshold)
+        result = scoring_service.score_batch(payload, cost_settings.threshold)
         now = datetime.now(timezone.utc)
         batch_job = BatchJob(
             user_id=user.id,
@@ -291,8 +295,19 @@ def score_batch(
         )
         session.add(batch_job)
         session.flush()
+        record_audit_event(
+            session,
+            http_request,
+            action="batch.scoring.succeeded",
+            target=str(batch_job.id),
+            user_id=user.id,
+            details={
+                "variant": payload.variant,
+                "applicant_count": len(payload.applicants),
+            },
+        )
         model_versions: dict[str, ModelVersion] = {}
-        for applicant, prediction in zip(request.applicants, result.results):
+        for applicant, prediction in zip(payload.applicants, result.results):
             record_predictions(
                 session,
                 user,
@@ -306,6 +321,18 @@ def score_batch(
         session.commit()
         return result
     except ValueError as exc:
+        record_audit_event(
+            session,
+            http_request,
+            action="batch.scoring.failed",
+            target="batch",
+            user_id=user.id,
+            details={
+                "variant": payload.variant,
+                "applicant_count": len(payload.applicants),
+            },
+        )
+        session.commit()
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 

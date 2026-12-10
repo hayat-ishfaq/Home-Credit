@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.db import Base
-from backend.app.db.models import Application, BatchJob, Prediction, User
+from backend.app.db.models import AuditLog, Application, BatchJob, Prediction, User
 from backend.app.db.session import get_session
 from backend.app.main import app, model_loader
 from backend.app.security.auth import mint_access_token
@@ -222,6 +222,7 @@ class ScoreEndpointTests(unittest.TestCase):
         with self.session_factory() as session:
             job = session.scalar(select(BatchJob))
             predictions = session.scalars(select(Prediction)).all()
+            audit_event = session.scalar(select(AuditLog))
             self.assertIsNotNone(job)
             self.assertEqual(job.user_id, self.user_ids["analyst"])
             self.assertEqual(job.total_count, 2)
@@ -230,6 +231,14 @@ class ScoreEndpointTests(unittest.TestCase):
             self.assertTrue(
                 all(prediction.batch_job_id == job.id for prediction in predictions)
             )
+            self.assertIsNotNone(audit_event)
+            self.assertEqual(audit_event.action, "batch.scoring.succeeded")
+            self.assertEqual(audit_event.target, str(job.id))
+            self.assertEqual(
+                audit_event.details,
+                {"variant": "thin_file", "applicant_count": 2},
+            )
+            self.assertTrue(audit_event.ip_address)
 
         history = self.client.get(f"/batch/{job.id}", headers=headers)
         self.assertEqual(history.status_code, 200)
@@ -250,6 +259,22 @@ class ScoreEndpointTests(unittest.TestCase):
 
         self.assertEqual(empty_response.status_code, 422)
         self.assertEqual(oversized_response.status_code, 422)
+
+    def test_failed_batch_scoring_is_audited_without_applicant_values(self):
+        response = self.client.post(
+            "/score/batch",
+            json={"variant": "thin_file", "applicants": [{}]},
+            headers=self.authorization("analyst"),
+        )
+        self.assertEqual(response.status_code, 422)
+
+        with self.session_factory() as session:
+            event = session.scalar(select(AuditLog))
+        self.assertIsNotNone(event)
+        self.assertEqual(event.action, "batch.scoring.failed")
+        self.assertEqual(event.target, "batch")
+        self.assertEqual(event.details, {"variant": "thin_file", "applicant_count": 1})
+        self.assertTrue(event.ip_address)
 
     def test_scoring_routes_allow_risk_roles_and_deny_admin(self):
         try:
