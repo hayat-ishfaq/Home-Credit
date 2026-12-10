@@ -45,6 +45,8 @@ python -m pip install -r requirements.txt
 python -m src.ml.splits
 python -m src.ml.model_selection
 python -m src.ml.research_benchmark
+python -m src.ml.paired_significance
+python -m src.ml.shap_analysis
 python -m src.ml.base_paper_replication
 python -m src.ml.imbalance_comparison
 python -m src.ml.model_evaluation
@@ -78,6 +80,21 @@ method comparison only and must not be used for model selection or production.
 class weighting, SMOTE and random undersampling on the same repeated folds.
 Resampling and class-weight calculation use training-fold data only; validation
 folds retain the natural class balance.
+`src.ml.paired_significance` compares XGBoost with the other CL-020 models on
+the same six folds. It applies the Nadeau-Bengio corrected resampled t-test to
+PR-AUC, Holm-Bonferroni correction across the four comparisons, and reports
+corrected 95% intervals. Other metric differences are descriptive only; the
+six-fold inference is approximate and has limited power. XGBoost was selected
+using these same folds, so the comparisons are exploratory and do not correct
+for model-selection bias.
+`src.ml.shap_analysis` fits the selected XGBoost configuration on three
+training-only folds for each of three seeds, then explains up to 1,000
+validation rows per run with Tree SHAP. Encoded and engineered contributions
+are grouped back to original application inputs. It writes global and
+dependence plots, feature ranks and pairwise rank stability, and validation
+PR-AUC permutation comparisons under `reports/explanations/v1/`. The holdout
+and `application_test.csv` are not used; permutation importance is restricted
+to each run's SHAP-leading features.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata

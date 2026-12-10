@@ -1,0 +1,51 @@
+{
+  "created_at_utc": "2026-12-10T11:25:33.178941+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "training_row_count": 246008,
+  "holdout_used": false,
+  "application_test_used": false,
+  "model": "xgboost",
+  "selected_parameters": {
+    "classifier__max_depth": 5
+  },
+  "random_seeds": [
+    42,
+    43,
+    44
+  ],
+  "folds_per_seed": 3,
+  "explanation_run_count": 9,
+  "validation_sample_size_per_run": 1000,
+  "validation_rows_explained_total": 9000,
+  "shap_method": "TreeExplainer",
+  "shap_output_scale": "raw margin (log-odds)",
+  "feature_grouping": "Encoded and engineered SHAP values are summed to original application inputs.",
+  "permutation_metric": "average precision",
+  "permutation_validation_only": true,
+  "permutation_candidates_per_run": 20,
+  "permutation_repeats": 2,
+  "mean_pairwise_spearman_rank_correlation": 0.9014188422704886,
+  "minimum_pairwise_spearman_rank_correlation": 0.8698093281868733,
+  "rank_stability_pair_count": 36,
+  "limitations": [
+    "The explanation sample is capped per validation fold.",
+    "Permutation importance is computed only for each run's SHAP top features.",
+    "Importance ranks are associational explanations, not causal effects."
+  ],
+  "scikit_learn_version": "1.7.2",
+  "scipy_version": "1.18.1",
+  "shap_version": "0.54.1",
+  "run_importance_file": "shap_run_importance.csv",
+  "global_importance_file": "shap_global_importance.csv",
+  "rank_stability_file": "shap_rank_stability.csv",
+  "permutation_comparison_file": "shap_permutation_comparison.csv",
+  "global_summary_plot": "shap_global_summary.png",
+  "dependence_plots": [
+    "shap_dependence_01.png",
+    "shap_dependence_02.png",
+    "shap_dependence_03.png"
+  ],
+  "permutation_comparison_plot": "shap_permutation_comparison.png"
+}

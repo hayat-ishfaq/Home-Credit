@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 34 of 72 items (47%)
+**Overall completion:** 36 of 72 items (50%)
 
 ---
 
@@ -23,18 +23,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 3 | 8 | 38% | In progress |
+| E2: Research Experiments | 5 | 8 | 63% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **34** | **72** | **47%** | |
+| **Total** | **35** | **72** | **49%** | |
 
 ## Next actions
 
-1. CL-024: run paired significance tests across benchmark folds.
-2. CL-025: complete SHAP, dependence and stability analysis for app-input selection.
+1. CL-026: run the gender and age fairness audit.
+2. CL-027: select app inputs using CL-025 SHAP results and record the sensitive-attribute decision.
 
 ## Checklists
 
@@ -81,8 +81,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-021** Replicate the base paper setup (P1, M)
 - [x] **CL-022** Imbalance handling comparison (P2, M)
 - [ ] **CL-023** Feature-set and external-score ablation (P1, L)
-- [ ] **CL-024** Significance tests (P1, M)
-- [ ] **CL-025** SHAP global, dependence and stability analysis (P1, L)
+- [x] **CL-024** Significance tests (P1, M)
+- [x] **CL-025** SHAP global, dependence and stability analysis (P1, L)
 - [ ] **CL-026** Fairness audit (P1, M)
 - [ ] **CL-027** Select the 10 to 15 app inputs (P0, S)
 
@@ -317,6 +317,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-020 is complete: logistic regression, random forest, XGBoost, LightGBM and CatBoost were compared using 3-fold, 2-repeat stratified CV (six folds per model) on the 246,008 saved training rows. Only `application_train.csv` and its saved training indices were used; the holdout and `application_test.csv` were not used. Fold-level metrics and mean/SD summaries are under `reports/model_selection/v1/`. XGBoost had the highest mean PR-AUC (0.23863), followed by CatBoost (0.23761), LightGBM (0.23659), logistic regression (0.22447) and random forest (0.21484). Configurations were fixed rather than tuned in this benchmark.
 - CL-021 is complete: preprocessing and SMOTE were deliberately applied to all 307,511 labeled `application_train.csv` rows before a stratified 80/20 split, producing 565,372 balanced rows. Accuracy was 0.70803 for logistic regression and 0.95359 for XGBoost; compared with the leakage-safe original-distribution holdout accuracies (0.91963 and 0.92005), the differences were -21.16 and +3.35 percentage points. The comparison is not apples-to-apples because the replication test set is balanced (50% positive) while the safe holdout is 8.07% positive; this intentionally leakage-prone protocol is for reproduction only. Aggregate outputs are under `reports/model_selection/v1/`.
 - CL-022 is complete: the four imbalance strategies were compared using the same six XGBoost CV folds as CL-020, with resampling and class-weight calculation limited to each training fold. No resampling led on mean ROC-AUC (0.75577), PR-AUC (0.23863) and Brier score (0.06804); class weights had near-equal PR-AUC (0.23831) but substantially worse Brier score (0.18921). Undersampling and SMOTE had mean PR-AUCs of 0.23397 and 0.22314. The no-resampling arm matched CL-020's XGBoost fold metrics exactly. Outputs are under `reports/imbalance_handling/v1/`.
+- CL-024 is complete: XGBoost was compared with the other four CL-020 models on the same six folds using the Nadeau-Bengio corrected resampled t-test for primary PR-AUC, with Holm-Bonferroni correction across four comparisons. XGBoost's mean PR-AUC differences were +0.00102 vs CatBoost (adjusted p=0.157; not significant), +0.00203 vs LightGBM (adjusted p=0.021), +0.01415 vs logistic regression (adjusted p<0.001), and +0.02378 vs random forest (adjusted p<0.001). Corrected 95% intervals and paired fold differences are under `reports/significance/v1/`. Six-fold inference is approximate and has limited power; because XGBoost was selected on these same folds, comparisons are exploratory and do not correct for model-selection bias. Other metrics are descriptive only.
+- CL-025 is complete: selected XGBoost was refit on three folds for each of seeds 42, 43 and 44, using only the saved 246,008-row training partition. Tree SHAP was calculated on up to 1,000 validation rows per run, with encoded and engineered attributions grouped to the original input fields. Across 120 inputs, mean pairwise Spearman rank correlation was 0.901 (minimum 0.870) across 36 run pairs. `ORGANIZATION_TYPE`, `EXT_SOURCE_3`, `EXT_SOURCE_2`, `OCCUPATION_TYPE` and `AMT_GOODS_PRICE` were the top five by mean absolute SHAP; `DAYS_BIRTH` and `CODE_GENDER` ranked 14th and 15th by that global importance ordering, respectively, and remain subject to the recorded sensitive-attribute decision. Validation-fold permutation importance for each run's SHAP top 20 showed the strongest mean PR-AUC drops for `EXT_SOURCE_3` (0.0628), `EXT_SOURCE_2` (0.0420) and `AMT_GOODS_PRICE` (0.0269). Global/dependence plots, rank tables and permutation comparisons are under `reports/explanations/v1/`. The holdout and `application_test.csv` were not used; permutation is limited to per-run SHAP leaders and importance is associational, not causal.
 
 ### Template for later weeks
 
