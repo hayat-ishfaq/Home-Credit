@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from backend.app.schemas.score import ReasonCode, ScoreRequest
+from backend.app.schemas.score import BatchScoreRequest, ReasonCode, ScoreRequest
 from backend.app.services.scoring import ScoringService
 
 
@@ -92,6 +92,26 @@ class ScoringServiceTests(unittest.TestCase):
                     },
                 )
             )
+
+    def test_batch_scores_each_applicant_with_the_selected_variant(self):
+        loader = FakeModelLoader()
+        service = ScoringService(loader)
+        applicant = {"EXT_SOURCE_1": 0.8, "AMT_CREDIT": 1000.0}
+        request = BatchScoreRequest(
+            variant="standard",
+            applicants=[dict(applicant), dict(applicant)],
+        )
+        reasons = [ReasonCode(feature="AMT_CREDIT", shap_value=0.1, effect="increases_risk")]
+
+        with patch.object(ScoringService, "_reason_codes", return_value=reasons):
+            batch = service.score_batch(request)
+
+        self.assertEqual(len(batch.results), 2)
+        self.assertEqual([result.variant for result in batch.results], ["standard", "standard"])
+        self.assertEqual(
+            [result.default_probability for result in batch.results],
+            [0.2, 0.2],
+        )
 
 
 if __name__ == "__main__":

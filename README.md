@@ -83,6 +83,9 @@ These scripts save no applicant-level predictions.
 The API's `POST /score` endpoint supports either the standard or thin-file
 variant. `POST /score/compare` returns both scores for one applicant; the
 thin-file result excludes the three `EXT_SOURCE` features.
+`POST /score/batch` scores 1–100 applicants per request using one selected
+variant. A request with any invalid applicant fails as a whole; partial results
+are not returned.
 
 ## Model files
 

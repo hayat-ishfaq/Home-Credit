@@ -8,7 +8,14 @@ import numpy as np
 import pandas as pd
 import shap
 
-from ..schemas.score import ReasonCode, ScoreCompareResponse, ScoreRequest, ScoreResponse
+from ..schemas.score import (
+    BatchScoreRequest,
+    BatchScoreResponse,
+    ReasonCode,
+    ScoreCompareResponse,
+    ScoreRequest,
+    ScoreResponse,
+)
 from src.ml.preprocessing import EXTERNAL_SCORE_COLUMNS
 
 
@@ -59,6 +66,14 @@ class ScoringService:
             ScoreRequest(variant="thin_file", applicant=dict(applicant))
         )
         return ScoreCompareResponse(standard=standard, thin_file=thin_file)
+
+    def score_batch(self, request: BatchScoreRequest) -> BatchScoreResponse:
+        """Score every applicant with one selected variant or fail the batch."""
+        results = [
+            self.score(ScoreRequest(variant=request.variant, applicant=dict(applicant)))
+            for applicant in request.applicants
+        ]
+        return BatchScoreResponse(results=results)
 
     @staticmethod
     def _reason_codes(model: Any, frame: pd.DataFrame) -> list[ReasonCode]:

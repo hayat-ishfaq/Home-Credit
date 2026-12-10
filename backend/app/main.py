@@ -5,6 +5,8 @@ from pathlib import Path
 
 from .services.model_loader import ModelLoader
 from .schemas.score import (
+    BatchScoreRequest,
+    BatchScoreResponse,
     ScoreCompareRequest,
     ScoreCompareResponse,
     ScoreRequest,
@@ -60,5 +62,19 @@ def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
     """Return scores from both model variants for the same applicant."""
     try:
         return scoring_service.compare(request.applicant)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post(
+    "/score/batch",
+    response_model=BatchScoreResponse,
+    name="score_batch",
+    summary="Score a batch of applicants",
+)
+def score_batch(request: BatchScoreRequest) -> BatchScoreResponse:
+    """Score one to 100 applicants with the requested model variant."""
+    try:
+        return scoring_service.score_batch(request)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

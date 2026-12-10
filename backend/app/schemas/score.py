@@ -4,6 +4,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+MAX_BATCH_SIZE = 100
+
 
 class ScoreRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -41,3 +43,22 @@ class ScoreCompareResponse(BaseModel):
 
     standard: ScoreResponse
     thin_file: ScoreResponse
+
+
+class BatchScoreRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    variant: Literal["standard", "thin_file"] = "standard"
+    applicants: list[dict[str, Any]] = Field(
+        min_length=1,
+        max_length=MAX_BATCH_SIZE,
+    )
+
+
+class BatchScoreResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    results: list[ScoreResponse] = Field(
+        min_length=1,
+        max_length=MAX_BATCH_SIZE,
+    )

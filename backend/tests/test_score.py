@@ -73,6 +73,40 @@ class ScoreEndpointTests(unittest.TestCase):
             self.assertGreaterEqual(payload[variant]["default_probability"], 0.0)
             self.assertLessEqual(payload[variant]["default_probability"], 1.0)
 
+    def test_batch_scores_multiple_applicants(self):
+        project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"
+        if not project_data.is_file():
+            self.skipTest("Training CSV is unavailable.")
+
+        import pandas as pd
+        frame = pd.read_csv(project_data, nrows=1)
+        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
+        applicant = frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
+
+        response = self.client.post(
+            "/score/batch",
+            json={"variant": "thin_file", "applicants": [applicant, applicant]},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        results = response.json()["results"]
+        self.assertEqual(len(results), 2)
+        self.assertEqual([result["variant"] for result in results], ["thin_file", "thin_file"])
+        self.assertTrue(all(result["reasons"] for result in results))
+
+    def test_batch_rejects_empty_and_oversized_requests(self):
+        empty_response = self.client.post(
+            "/score/batch",
+            json={"applicants": []},
+        )
+        oversized_response = self.client.post(
+            "/score/batch",
+            json={"applicants": [{}] * 101},
+        )
+
+        self.assertEqual(empty_response.status_code, 422)
+        self.assertEqual(oversized_response.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 29 of 72 items (40%)
+**Overall completion:** 30 of 72 items (42%)
 
 ---
 
@@ -24,18 +24,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
-| E3: Backend and API | 5 | 10 | 50% | In progress |
+| E3: Backend and API | 6 | 10 | 60% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **29** | **72** | **40%** | |
+| **Total** | **30** | **72** | **42%** | |
 
 ## Next actions
 
 1. CL-020: plan the application-table research benchmark.
 2. CL-027: select app inputs after its documented research dependency is met.
-3. CL-035: add batch scoring with input and upload limits.
+3. CL-036: define database schema and migrations.
 
 ## Checklists
 
@@ -94,7 +94,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-032** POST /score with schema validation (P0, M)
 - [x] **CL-033** Reason codes from SHAP (P0, M)
 - [x] **CL-034** Thin-file mode and /score/compare (P0, S)
-- [ ] **CL-035** Batch endpoint (P1, M)
+- [x] **CL-035** Batch endpoint (P1, M)
 - [ ] **CL-036** Database schema and migrations (P1, M)
 - [ ] **CL-037** History endpoints (P1, M)
 - [ ] **CL-038** Settings endpoint for cost and threshold (P1, S)
@@ -266,6 +266,13 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - `/score` and `/score/compare` include up to five typed local SHAP contributions, with direction labels and no applicant values in the explanation.
 - SHAP failures and invalid contribution shapes now surface as request failures instead of silently returning an empty explanation.
 - An API test verifies that a real application-row score includes finite, directional reason codes.
+
+## CL-035 Batch scoring (complete)
+
+- Added `POST /score/batch` for 1–100 applicants per request, using one selected model variant for the batch.
+- Each applicant is schema-validated and scored through the same single-applicant service path, including SHAP reasons.
+- Empty and oversized batches return HTTP 422. If any applicant is invalid, the request fails without returning partial results.
+- The batch limit of 100 was selected by the user.
 
 ## Risks and blockers
 
