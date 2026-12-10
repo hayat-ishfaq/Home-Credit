@@ -276,7 +276,7 @@ feature ablations.
 [1] S. Yang, Z. Huang, W. Xiao, and X. Shen, "Interpretable Credit Default
 Prediction with Ensemble Learning and SHAP," arXiv:2505.20815, 2025.
 
-[2] H. Mahmudi, R. Bhargava, and R. K. D. Das, "Evaluation of Gradient Boosting
+[2] H. Mahmudi, R. Bhargava, and R. K. K. Das, "Evaluation of Gradient Boosting
 Algorithms on Balanced Home Credit Default Risk," 2022 International Conference
 on Trends in Quantum Computing and Emerging Business Technologies, 2022.
 

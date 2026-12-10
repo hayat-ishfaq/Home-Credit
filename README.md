@@ -449,3 +449,4 @@ saved tables, metrics and figures under `reports/` and the bibliography entries
 in `paper/references.bib`. The reference validation status is documented in
 [paper/references-check.md](paper/references-check.md). The draft remains subject
 to venue formatting, discussion and final proofread tickets.
+The final review checklist is [paper/final-review.md](paper/final-review.md).

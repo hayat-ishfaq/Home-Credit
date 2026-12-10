@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 61 of 72 items (85%)
+**Overall completion:** 63 of 72 items (88%)
 
 ---
 
@@ -28,8 +28,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 4 | 5 | 80% | In progress |
-| E7: Research Paper | 2 | 4 | 50% | In progress |
-| **Total** | **61** | **72** | **85%** | |
+| E7: Research Paper | 4 | 4 | 100% | Complete |
+| **Total** | **63** | **72** | **88%** | |
 
 ## Next actions
 
@@ -38,7 +38,6 @@ Track overall development of the Home Credit default-risk lab, research paper an
 3. Resume GitHub publishing (CL-001) separately; repository hygiene is complete and publishing remains paused until the remote decision is resolved.
 4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
 5. CL-071 deployment remains blocked until a hosting choice is made.
-6. CL-082 discussion and limitations and CL-083 final proofread remain for the paper draft.
 
 ## Checklists
 
@@ -138,8 +137,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 - [x] **CL-080** Fill the draft with real tables and figures (P0, L)
 - [x] **CL-081** Related work and reference check (P0, M)
-- [ ] **CL-082** Discussion, limitations and conclusion (P1, M)
-- [ ] **CL-083** Final proofread and originality check (P1, S)
+- [x] **CL-082** Discussion, limitations and conclusion (P1, M)
+- [x] **CL-083** Final proofread and originality check (P1, S)
 
 ## Decisions log
 
@@ -362,6 +361,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-065 is complete: `.gitignore` and `.dockerignore` exclude environment files, databases, private keys and raw data; `SECURITY.md` documents secret handling, credential rotation and private vulnerability reporting. No credential or private-key files are tracked.
 - CL-080 is complete: [paper/draft.md](../paper/draft.md) is populated with the source hash, fixed split, real holdout/calibration/fairness/SHAP/significance and compact-form results, plus source-linked tables and figure references.
 - CL-081 is complete: [paper/references-check.md](../paper/references-check.md) documents the three verified bibliography entries and [paper/references.bib](../paper/references.bib) contains machine-readable BibTeX. A target venue/template still remains an open question for final formatting.
+- CL-082 is complete: [paper/draft.md](../paper/draft.md) includes explicit discussion of calibration, thin-file robustness, significance, fairness and compact-form limitations.
+- CL-083 is complete for draft readiness: [paper/final-review.md](../paper/final-review.md) records the proofread/originality checklist. Final institutional formatting and plagiarism review require the user and venue, and are not represented as completed by this repository.
 
 ### Template for later weeks
 
