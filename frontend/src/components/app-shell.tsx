@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { AuthControls } from "@/components/auth-controls";
 
 const navigation = [
   { label: "Overview", href: "/" },
@@ -84,6 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             Menu
           </button>
           <span className="topbar-title">Home Credit default-risk lab</span>
+          <AuthControls />
           <span className="workspace-tag">Public dataset</span>
         </header>
 

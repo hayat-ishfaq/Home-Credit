@@ -41,7 +41,11 @@ export async function apiRequest<T>(
   options: ApiRequestOptions = {},
 ): Promise<T> {
   const { accessToken, headers: requestHeaders, ...requestOptions } = options;
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  const defaultBaseUrl =
+    typeof window === "undefined"
+      ? "http://localhost:8000"
+      : `${window.location.protocol}//${window.location.hostname}:8000`;
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? defaultBaseUrl;
   const url = new URL(path.replace(/^\//, ""), `${baseUrl.replace(/\/+$/, "")}/`);
   const headers = new Headers(requestHeaders);
 
@@ -60,6 +64,7 @@ export async function apiRequest<T>(
   const response = await fetch(url, {
     ...requestOptions,
     headers,
+    credentials: requestOptions.credentials ?? "include",
     cache: "no-store",
   });
 

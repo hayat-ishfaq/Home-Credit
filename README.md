@@ -176,11 +176,17 @@ models require the full application feature set, while the separate compact
 form-model candidates have not been integrated. Its result panel is ready for a
 typed API response, but no sample score is fabricated; the current scoring
 response includes the model version, and Low/Medium risk bands await a defined
-lower cut-off.
+lower cut-off. The authenticated model-information page displays the active
+version, aggregate metrics, calibration curves and known limitations. The
+frontend keeps access tokens in memory and uses the HttpOnly refresh cookie to
+restore sessions; set `AUTH_COOKIE_SECURE=false` for local HTTP development.
+The backend permits only explicit CORS origins through `CORS_ALLOWED_ORIGINS`
+(defaulting to the localhost and 127.0.0.1 development origins); configure the
+exact frontend origin or origins for deployment.
 `src/lib/api-client.ts` accepts an access token from its caller, disables
 response caching, and exposes consistent errors for 401, 403, 422, 429 and
 server failures. It does not persist access tokens; callers are responsible
-for handling session expiry and redirecting to sign-in.
+for handling session expiry and signing in again.
 
 ## Database
 

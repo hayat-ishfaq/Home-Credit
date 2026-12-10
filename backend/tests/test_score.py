@@ -296,6 +296,34 @@ class ScoreEndpointTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
 
+    def test_frontend_origin_can_make_credentialed_api_requests(self):
+        response = self.client.options(
+            "/auth/refresh",
+            headers={
+                "Origin": "http://127.0.0.1:3000",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "http://127.0.0.1:3000",
+        )
+        self.assertEqual(response.headers["access-control-allow-credentials"], "true")
+
+        untrusted_response = self.client.options(
+            "/auth/refresh",
+            headers={
+                "Origin": "https://untrusted.example",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        self.assertNotIn(
+            "access-control-allow-origin",
+            untrusted_response.headers,
+        )
+
     def test_api_documentation_requires_an_account(self):
         self.assertEqual(self.client.get("/docs").status_code, 401)
         self.assertEqual(
