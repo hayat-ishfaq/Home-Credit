@@ -45,6 +45,7 @@ python -m pip install -r requirements.txt
 python -m src.ml.splits
 python -m src.ml.model_selection
 python -m src.ml.research_benchmark
+python -m src.ml.base_paper_replication
 python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
@@ -67,6 +68,11 @@ XGBoost, LightGBM and CatBoost using fixed configurations and 3-fold,
 metrics and mean/standard-deviation summaries under
 `reports/model_selection/v1/`; it does not use the holdout or
 `application_test.csv`.
+`src.ml.base_paper_replication` deliberately fits preprocessing and applies
+SMOTE before an 80/20 split to reproduce the ticketed paper protocol. It
+reports accuracy beside the leakage-safe holdout accuracy, but the resampled
+test set has a different class balance; this leakage-prone result is for
+method comparison only and must not be used for model selection or production.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata

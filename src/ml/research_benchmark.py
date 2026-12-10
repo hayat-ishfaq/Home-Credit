@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from datetime import datetime, timezone
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,19 @@ METRICS = {
     "ks": "ks_statistic",
     "brier": "brier_score",
 }
+
+
+def _json_safe(value: Any) -> Any:
+    """Convert model parameter values to strict JSON-compatible values."""
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, np.generic):
+        return _json_safe(value.item())
+    if isinstance(value, float) and not isfinite(value):
+        return None
+    return value
 
 
 def build_benchmark_models() -> dict[str, Pipeline]:
@@ -207,8 +221,8 @@ def run_repeated_cv(
     model_parameters: dict[str, dict[str, Any]] = {}
 
     for model_name, pipeline in models.items():
-        model_parameters[model_name] = pipeline.named_steps["classifier"].get_params(
-            deep=False
+        model_parameters[model_name] = _json_safe(
+            pipeline.named_steps["classifier"].get_params(deep=False)
         )
 
     for fold_index, (fit_indices, validation_indices) in enumerate(
@@ -298,7 +312,10 @@ def run_repeated_cv(
         "fold_results_file": fold_path.name,
         "summary_file": summary_path.name,
     }
-    metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    metadata_path.write_text(
+        json.dumps(metadata, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
     return fold_frame, summary_frame, metadata
 
 

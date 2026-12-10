@@ -4,8 +4,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
-**Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 32 of 72 items (44%)
+**Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
+**Overall completion:** 33 of 72 items (46%)
 
 ---
 
@@ -23,19 +23,19 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 1 | 8 | 13% | In progress |
+| E2: Research Experiments | 2 | 8 | 25% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **32** | **72** | **44%** | |
+| **Total** | **33** | **72** | **46%** | |
 
 ## Next actions
 
-1. CL-021: replicate the base-paper setup and compare it with the leakage-safe benchmark.
-2. CL-022: compare imbalance-handling strategies under a common protocol.
-3. CL-024: run paired significance tests across benchmark folds.
+1. CL-022: compare imbalance-handling strategies under a common leakage-safe protocol.
+2. CL-024: run paired significance tests across benchmark folds.
+3. CL-025: complete SHAP, dependence and stability analysis for app-input selection.
 
 ## Checklists
 
@@ -79,7 +79,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 ### E2: Research Experiments
 
 - [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
-- [ ] **CL-021** Replicate the base paper setup (P1, M)
+- [x] **CL-021** Replicate the base paper setup (P1, M)
 - [ ] **CL-022** Imbalance handling comparison (P2, M)
 - [ ] **CL-023** Feature-set and external-score ablation (P1, L)
 - [ ] **CL-024** Significance tests (P1, M)
@@ -316,6 +316,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - The existing `backend/` service supplies `/health`, checksum-verified model loading, and the schema-validated `/score` endpoint (CL-030 through CL-032).
 - CL-036 is complete: SQLAlchemy models and an Alembic initial migration define all eight database tables. SQLite migration upgrade/downgrade and schema parity pass locally; PostgreSQL is supported by the configured URL but was not tested against a running server. Application records store a hash field only, and the scoring API is not yet wired to persist data.
 - CL-020 is complete: logistic regression, random forest, XGBoost, LightGBM and CatBoost were compared using 3-fold, 2-repeat stratified CV (six folds per model) on the 246,008 saved training rows. Only `application_train.csv` and its saved training indices were used; the holdout and `application_test.csv` were not used. Fold-level metrics and mean/SD summaries are under `reports/model_selection/v1/`. XGBoost had the highest mean PR-AUC (0.23863), followed by CatBoost (0.23761), LightGBM (0.23659), logistic regression (0.22447) and random forest (0.21484). Configurations were fixed rather than tuned in this benchmark.
+- CL-021 is complete: preprocessing and SMOTE were deliberately applied to all 307,511 labeled `application_train.csv` rows before a stratified 80/20 split, producing 565,372 balanced rows. Accuracy was 0.70803 for logistic regression and 0.95359 for XGBoost; compared with the leakage-safe original-distribution holdout accuracies (0.91963 and 0.92005), the differences were -21.16 and +3.35 percentage points. The comparison is not apples-to-apples because the replication test set is balanced (50% positive) while the safe holdout is 8.07% positive; this intentionally leakage-prone protocol is for reproduction only. Aggregate outputs are under `reports/model_selection/v1/`.
 
 ### Template for later weeks
 

@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ from src.ml.research_benchmark import (
     build_benchmark_models,
     run_repeated_cv,
     summarize_fold_results,
+    _json_safe,
 )
 from src.ml.splits import create_stratified_split, save_split_indices
 
@@ -48,6 +50,13 @@ class ResearchBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(summary["roc_auc_std"], np.std([0.7, 0.9], ddof=1))
         self.assertAlmostEqual(summary["pr_auc_mean"], 0.3)
         self.assertEqual(summary["fold_count"], 2)
+
+    def test_model_parameters_are_normalized_for_strict_json(self):
+        parameters = _json_safe({"missing": np.nan, "nested": [np.inf]})
+
+        self.assertIsNone(parameters["missing"])
+        self.assertIsNone(parameters["nested"][0])
+        json.dumps(parameters, allow_nan=False)
 
     def test_repeated_cv_uses_training_indices_and_writes_aggregate_outputs(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -101,6 +110,7 @@ class ResearchBenchmarkTests(unittest.TestCase):
             self.assertEqual(summary.iloc[0]["fold_count"], 4)
             self.assertFalse(metadata["holdout_used_for_evaluation"])
             self.assertFalse(metadata["application_test_used"])
+            json.dumps(metadata, allow_nan=False)
             output_dir = root / "reports" / "model_selection" / "v1"
             self.assertTrue((output_dir / "repeated_cv_folds.csv").is_file())
             self.assertTrue((output_dir / "repeated_cv_summary.csv").is_file())

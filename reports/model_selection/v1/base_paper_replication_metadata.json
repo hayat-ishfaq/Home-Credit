@@ -1,0 +1,87 @@
+{
+  "created_at_utc": "2026-12-10T10:31:24.625808+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "application_test_used": false,
+  "protocol": "Fit preprocessing on the full labeled application_train table, apply SMOTE to all rows, then create a stratified 80/20 split.",
+  "intentionally_leakage_prone": true,
+  "metric": "accuracy",
+  "random_seed": 42,
+  "holdout_used_only_for_final_reference": true,
+  "smote": {
+    "strategy": "auto",
+    "random_state": 42,
+    "original_row_count": 307511,
+    "original_class_counts": {
+      "0": 282686,
+      "1": 24825
+    },
+    "smote_row_count": 565372,
+    "smote_class_counts": {
+      "0": 282686,
+      "1": 282686
+    },
+    "train_row_count": 452297,
+    "test_row_count": 113075,
+    "test_positive_rate": 0.4999955781560911
+  },
+  "leakage_safe_reference": {
+    "results_file": "holdout_metrics.json",
+    "holdout_row_count": 61503,
+    "holdout_positive_rate": 0.08072776937710356
+  },
+  "models": [
+    {
+      "model": "logistic_regression",
+      "selected_parameters": {
+        "classifier__C": 0.1
+      },
+      "smote_before_split_accuracy": 0.7080256466946717,
+      "leakage_safe_holdout_accuracy": 0.9196299367510528,
+      "accuracy_difference": -0.21160429005638104,
+      "accuracy_difference_percentage_points": -21.160429005638104,
+      "smote_test_rows": 113075,
+      "smote_test_positive_rate": 0.4999955781560911,
+      "leakage_safe_test_rows": 61503,
+      "leakage_safe_test_positive_rate": 0.08072776937710356,
+      "confusion_matrix": [
+        [
+          39594,
+          16944
+        ],
+        [
+          16071,
+          40466
+        ]
+      ]
+    },
+    {
+      "model": "xgboost",
+      "selected_parameters": {
+        "classifier__max_depth": 5
+      },
+      "smote_before_split_accuracy": 0.9535883263320805,
+      "leakage_safe_holdout_accuracy": 0.9200526803570558,
+      "accuracy_difference": 0.033535645975024675,
+      "accuracy_difference_percentage_points": 3.3535645975024675,
+      "smote_test_rows": 113075,
+      "smote_test_positive_rate": 0.4999955781560911,
+      "leakage_safe_test_rows": 61503,
+      "leakage_safe_test_positive_rate": 0.08072776937710356,
+      "confusion_matrix": [
+        [
+          56536,
+          2
+        ],
+        [
+          5246,
+          51291
+        ]
+      ]
+    }
+  ],
+  "scikit_learn_version": "1.7.2",
+  "xgboost_version": "3.4.1",
+  "imbalanced_learn_version": "0.14.2",
+  "results_file": "base_paper_replication.csv"
+}
