@@ -441,3 +441,11 @@ arXiv checks establish CL-004's literature-validation basis, but a final paper
 submission can add a manual Google Scholar citation check if required by the
 course. These references establish prior use of the dataset, not the local
 files' row or column counts; those are checked in CL-002.
+
+## Research paper draft
+
+The source-linked research draft is [paper/draft.md](paper/draft.md). It uses
+saved tables, metrics and figures under `reports/` and the bibliography entries
+in `paper/references.bib`. The reference validation status is documented in
+[paper/references-check.md](paper/references-check.md). The draft remains subject
+to venue formatting, discussion and final proofread tickets.

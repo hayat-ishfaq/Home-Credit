@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 59 of 72 items (82%)
+**Overall completion:** 61 of 72 items (85%)
 
 ---
 
@@ -28,8 +28,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 4 | 5 | 80% | In progress |
-| E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **59** | **72** | **82%** | |
+| E7: Research Paper | 2 | 4 | 50% | In progress |
+| **Total** | **61** | **72** | **85%** | |
 
 ## Next actions
 
@@ -38,7 +38,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 3. Resume GitHub publishing (CL-001) separately; repository hygiene is complete and publishing remains paused until the remote decision is resolved.
 4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
 5. CL-071 deployment remains blocked until a hosting choice is made.
-6. CL-080 to CL-083 are ready to start once report source artifacts are assembled.
+6. CL-082 discussion and limitations and CL-083 final proofread remain for the paper draft.
 
 ## Checklists
 
@@ -136,8 +136,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ### E7: Research Paper
 
-- [ ] **CL-080** Fill the draft with real tables and figures (P0, L)
-- [ ] **CL-081** Related work and reference check (P0, M)
+- [x] **CL-080** Fill the draft with real tables and figures (P0, L)
+- [x] **CL-081** Related work and reference check (P0, M)
 - [ ] **CL-082** Discussion, limitations and conclusion (P1, M)
 - [ ] **CL-083** Final proofread and originality check (P1, S)
 
@@ -149,6 +149,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-10 | Docker Compose will use PostgreSQL plus separate API and Next.js containers | CL-070 deployment packaging uses a migration-before-start API command and the browser-reachable API URL as a build argument |
 | 2026-12-11 | Automated quality uses GitHub Actions for backend tests, migration checks, frontend lint and frontend build | CL-072 keeps the existing test suite and production build executable in CI without publishing a container or GitHub remote |
 | 2026-12-11 | Secret and repository hygiene excludes credentials, databases, private keys and raw data | CL-065 documents safe secret handling and keeps `.env`, key, database and data patterns out of Git and Docker contexts |
+| 2026-12-11 | The research draft uses real saved holdout, calibration, fairness and SHAP artifacts | CL-080 and CL-081 populate the draft and validate the three local bibliography entries; venue formatting remains pending |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |
@@ -359,6 +360,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-073 is complete: the README now provides pinned Python/npm setup, local API/frontend startup, initial-admin bootstrap, Docker and quality commands, and dataset/model caveats. It includes local signed-out dashboard and batch-page screenshots under `docs/screenshots/`.
 - CL-074 is complete: [docs/end-to-end-demo.md](end-to-end-demo.md) provides a written local walkthrough for sign-in, roles, applicant scoring caveats, thin-file status, batch upload, cost/threshold settings and Admin oversight. It explicitly avoids fabricated scores and real applicant data.
 - CL-065 is complete: `.gitignore` and `.dockerignore` exclude environment files, databases, private keys and raw data; `SECURITY.md` documents secret handling, credential rotation and private vulnerability reporting. No credential or private-key files are tracked.
+- CL-080 is complete: [paper/draft.md](../paper/draft.md) is populated with the source hash, fixed split, real holdout/calibration/fairness/SHAP/significance and compact-form results, plus source-linked tables and figure references.
+- CL-081 is complete: [paper/references-check.md](../paper/references-check.md) documents the three verified bibliography entries and [paper/references.bib](../paper/references.bib) contains machine-readable BibTeX. A target venue/template still remains an open question for final formatting.
 
 ### Template for later weeks
 
