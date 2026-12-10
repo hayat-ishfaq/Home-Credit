@@ -1281,6 +1281,217 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.cost-settings-page {
+  display: grid;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.cost-controls {
+  display: grid;
+  gap: 20px;
+}
+
+.cost-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cost-control-field,
+.cost-variant-picker {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  color: #39434e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cost-control-field label strong {
+  margin-left: 6px;
+  color: var(--color-primary);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-control-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.cost-control-field input[type="number"],
+.cost-variant-picker select {
+  min-height: 42px;
+  border: 1px solid #bac5d0;
+  border-radius: 7px;
+  background: #fff;
+  padding: 8px 10px;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.cost-control-field p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.cost-save-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.cost-save-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cost-read-only-note,
+.cost-assumption-note,
+.threshold-chart-note {
+  margin: 0;
+  color: #394f63;
+  font-size: 13px;
+}
+
+.cost-success {
+  border-left: 3px solid var(--color-risk-low);
+  background: #eff8f1;
+  margin: 0;
+  padding: 10px 12px;
+  color: #246235;
+  font-size: 13px;
+}
+
+.cost-error {
+  margin: 0;
+  color: var(--color-risk-high);
+  font-size: 13px;
+}
+
+.cost-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+}
+
+.cost-summary-grid div {
+  min-width: 0;
+  border: 1px solid #edf0f3;
+  border-radius: 9px;
+  background: #fbfcfd;
+  padding: 14px;
+}
+
+.cost-summary-grid dt {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.cost-summary-grid dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  color: #163d60;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-assumption-note {
+  margin-top: 14px;
+}
+
+.cost-confusion-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.cost-confusion-table caption {
+  padding: 0 12px 10px;
+  color: var(--color-muted);
+  text-align: left;
+}
+
+.cost-confusion-table th,
+.cost-confusion-table td {
+  border-bottom: 1px solid #edf0f3;
+  padding: 12px;
+}
+
+.cost-confusion-table thead th {
+  background: #f7f9fb;
+  color: #394f63;
+}
+
+.cost-confusion-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold-cost-chart {
+  margin: 16px 0 0;
+}
+
+.threshold-cost-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.threshold-chart-gridline {
+  stroke: #e6ebf0;
+  stroke-width: 1;
+}
+
+.threshold-chart-axis {
+  stroke: #758391;
+  stroke-width: 1;
+}
+
+.threshold-chart-axis-label,
+.threshold-chart-axis-title {
+  fill: #555f69;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+}
+
+.threshold-chart-axis-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.threshold-chart-line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.threshold-chart-selection {
+  stroke: var(--color-risk-high);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+
+.threshold-chart-selected-point {
+  fill: var(--color-risk-high);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.threshold-chart-note {
+  margin-top: 8px;
+  color: var(--color-muted);
+}
+
 .model-information-card,
 .model-limits-card,
 .model-message {
@@ -1815,7 +2026,9 @@ a {
   }
 
   .history-filter-grid,
-  .history-detail-grid {
+  .history-detail-grid,
+  .cost-control-grid,
+  .cost-summary-grid {
     grid-template-columns: 1fr;
   }
 

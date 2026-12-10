@@ -270,10 +270,15 @@ Until a setting is saved, the API reports version 0 with a 5:1 illustrative
 cost ratio and the scoring default threshold of 0.5. These are research/demo
 defaults, not real lending costs. The ratio is stored as the Risk Manager's
 cost preference; changing it does not automatically optimize a threshold from
-holdout data. The live expected-cost recommendation UI (CL-046) and a separate
-lower risk-band cut-off remain future work. API-key client access (CL-062) is
-also pending. Keep the API private until the remaining controls and deployment
-security are complete.
+holdout data. `GET /settings/cost/analysis?variant=standard|thin_file` is
+available to all account roles and returns provenance-checked aggregate
+confusion counts from the saved holdout sweep; it does not expose
+applicant-level predictions. The CL-046 screen explores illustrative unit cost
+per applicant across the threshold grid and lets Risk Managers save a threshold
+and cost ratio. It does not recommend an optimal threshold or convert the unit
+cost assumptions to real financial costs. A separate lower risk-band cut-off
+and API-key client access (CL-062) remain future work. Keep the API private
+until the remaining controls and deployment security are complete.
 
 ## Model files
 

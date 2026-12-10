@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 49 of 72 items (68%)
+**Overall completion:** 50 of 72 items (69%)
 
 ---
 
@@ -25,11 +25,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 6 | 11 | 55% | In progress |
+| E4: Frontend | 7 | 11 | 64% | In progress |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **49** | **72** | **68%** | |
+| **Total** | **50** | **72** | **69%** | |
 
 ## Next actions
 
@@ -107,7 +107,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [ ] **CL-043** Thin-file switch and compare view (P0, M)
 - [ ] **CL-044** Batch upload screen (P1, M)
 - [x] **CL-045** History list and detail (P1, M)
-- [ ] **CL-046** Cost and threshold screen (P1, M)
+- [x] **CL-046** Cost and threshold screen (P1, M)
 - [x] **CL-047** Model information page (P2, S)
 - [x] **CL-048** Fairness dashboard (P2, M)
 - [x] **CL-049** Dashboard home (P2, S)
@@ -339,6 +339,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-048 is complete: the `/fairness` dashboard is limited in the UI to Admins and Risk Managers and consumes the protected aggregate fairness endpoint. Selectors compare gender or age-band groups, model variants, and approval/TPR/FPR; accessible charts, group-level tables, max-minus-min gaps, minimum-size exclusions and explanatory caveats are shown without pass/fail judgments or applicant-level data. Frontend lint/build passed; browser checks covered selectors, null-rate handling, role restriction and mobile width.
 - CL-045 is complete: `/history` uses the owner-scoped prediction endpoint for ID search, model/source/outcome/date filters and pagination; read-only detail pages show saved prediction metadata and reason codes without applicant inputs. Analysts and Risk Managers can access history; Admins are denied in the UI as well as by the API. Frontend lint and production build pass.
 - CL-049 is complete: the dashboard keeps its quick actions and now loads active model metadata and the current versioned threshold from authenticated endpoints. The recent-predictions widget requests only the first five records for Analysts and Risk Managers, linking to read-only details; Admins and signed-out users are not sent prediction-history requests. Loading, error, empty, password-change and role-restricted states are explicit. Frontend lint and production build pass.
+- CL-046 is complete: the authenticated cost-and-threshold screen compares standard and thin-file variants, explores the 0.01 holdout sweep with an illustrative cost curve, displays the selected confusion matrix, and lets Risk Managers save versioned thresholds and cost ratios. Added `GET /settings/cost/analysis`, which serves provenance-checked aggregate counts only; no applicant-level values or automatically recommended threshold are exposed. Frontend lint/build and all seven cost-settings API tests pass.
 
 ### Template for later weeks
 

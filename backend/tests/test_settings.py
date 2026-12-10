@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,6 +18,7 @@ from backend.app.db import Base
 from backend.app.db.models import Prediction, Setting, User
 from backend.app.db.session import get_session
 from backend.app.main import app
+from backend.app.routers import settings as settings_router
 from backend.app.security.auth import mint_access_token
 
 
@@ -192,6 +195,67 @@ class CostSettingsTests(unittest.TestCase):
     def test_settings_require_authentication(self):
         response = self.client.get("/settings/cost")
         self.assertEqual(response.status_code, 401)
+
+    def test_all_roles_read_aggregate_threshold_analysis(self):
+        for role in ("admin", "risk_manager", "analyst"):
+            for variant, threshold, expected_counts in (
+                ("standard", 0.5, (56247, 291, 4688, 277)),
+                ("thin_file", 0.5, (56429, 109, 4900, 65)),
+            ):
+                with self.subTest(role=role, variant=variant):
+                    response = self.client.get(
+                        f"/settings/cost/analysis?variant={variant}",
+                        headers=self.authorization(role),
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual(result["variant"], variant)
+                    self.assertEqual(result["holdout_rows"], 61503)
+                    self.assertEqual(len(result["points"]), 99)
+                    point = next(
+                        row
+                        for row in result["points"]
+                        if row["threshold"] == threshold
+                    )
+                    self.assertEqual(
+                        (point["tn"], point["fp"], point["fn"], point["tp"]),
+                        expected_counts,
+                    )
+                    self.assertEqual(
+                        set(point),
+                        {"threshold", "tn", "fp", "fn", "tp"},
+                    )
+
+        unauthenticated = self.client.get(
+            "/settings/cost/analysis?variant=standard",
+        )
+        self.assertEqual(unauthenticated.status_code, 401)
+
+    def test_threshold_analysis_rejects_unknown_variant(self):
+        response = self.client.get(
+            "/settings/cost/analysis?variant=unrecognized",
+            headers=self.authorization("risk_manager"),
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_threshold_analysis_fails_closed_on_provenance_mismatch(self):
+        metadata = json.loads(
+            settings_router.THRESHOLD_ANALYSIS_PATH.read_text(encoding="utf-8")
+        )
+        metadata["source_sha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = Path(directory) / "threshold_analysis.json"
+            report_path.write_text(json.dumps(metadata), encoding="utf-8")
+            with patch.object(
+                settings_router,
+                "THRESHOLD_ANALYSIS_PATH",
+                report_path,
+            ):
+                response = self.client.get(
+                    "/settings/cost/analysis?variant=standard",
+                    headers=self.authorization("risk_manager"),
+                )
+        self.assertEqual(response.status_code, 503)
 
 
 if __name__ == "__main__":
