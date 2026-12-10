@@ -149,7 +149,8 @@ variant. `POST /score/compare` returns both scores for one applicant; the
 thin-file result excludes the three `EXT_SOURCE` features.
 `POST /score/batch` scores 1–100 applicants per request using one selected
 variant. A request with any invalid applicant fails as a whole; partial results
-are not returned.
+are not returned. Each score response includes the active model version from
+the verified model metadata.
 
 ## Frontend
 
@@ -170,7 +171,7 @@ synthetic sample. The form does not send data to the API yet: the active API
 models require the full application feature set, while the separate compact
 form-model candidates have not been integrated. Its result panel is ready for a
 typed API response, but no sample score is fabricated; the current scoring
-response also omits a model version, and Low/Medium risk bands await a defined
+response includes the model version, and Low/Medium risk bands await a defined
 lower cut-off.
 `src/lib/api-client.ts` accepts an access token from its caller, disables
 response caching, and exposes consistent errors for 401, 403, 422, 429 and

@@ -56,6 +56,7 @@ class ScoringService:
         reasons = self._reason_codes(model, frame)
         return ScoreResponse(
             variant=variant,
+            model_version=metadata["version"],
             default_probability=probability,
             decision_threshold=threshold,
             prediction=int(probability >= threshold),

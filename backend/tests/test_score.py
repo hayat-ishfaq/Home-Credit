@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 from backend.app.db import Base
 from backend.app.db.models import Application, BatchJob, Prediction, User
 from backend.app.db.session import get_session
-from backend.app.main import app
+from backend.app.main import app, model_loader
 from backend.app.security.auth import mint_access_token
 from backend.app.security.authorization import validate_route_permissions
 
@@ -117,6 +117,7 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertIn(payload["variant"], {"standard", "thin_file"})
+        self.assertEqual(payload["model_version"], model_loader.metadata["version"])
         self.assertGreaterEqual(payload["default_probability"], 0.0)
         self.assertLessEqual(payload["default_probability"], 1.0)
         self.assertGreaterEqual(len(payload["reasons"]), 1)
@@ -151,6 +152,10 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertEqual(payload["standard"]["variant"], "standard")
         self.assertEqual(payload["thin_file"]["variant"], "thin_file")
         for variant in ("standard", "thin_file"):
+            self.assertEqual(
+                payload[variant]["model_version"],
+                model_loader.metadata["version"],
+            )
             self.assertGreaterEqual(payload[variant]["default_probability"], 0.0)
             self.assertLessEqual(payload[variant]["default_probability"], 1.0)
         with self.session_factory() as session:

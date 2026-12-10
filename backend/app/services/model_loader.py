@@ -43,6 +43,10 @@ class ModelLoader:
         except json.JSONDecodeError as exc:
             raise ModelLoadError("Model metadata is not valid JSON.") from exc
 
+        version = metadata.get("version")
+        if not isinstance(version, str) or not version.strip():
+            raise ModelLoadError("Model metadata does not contain a valid version.")
+
         manifest: dict[str, str] = {}
         for line in self.manifest_path.read_text(encoding="utf-8").splitlines():
             parts = line.split(maxsplit=1)

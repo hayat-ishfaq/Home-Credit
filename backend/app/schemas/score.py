@@ -23,9 +23,10 @@ class ReasonCode(BaseModel):
 
 
 class ScoreResponse(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", protected_namespaces=())
 
     variant: Literal["standard", "thin_file"]
+    model_version: str = Field(min_length=1)
     default_probability: float = Field(ge=0, le=1)
     decision_threshold: float = Field(default=0.5, ge=0, le=1)
     prediction: Literal[0, 1]

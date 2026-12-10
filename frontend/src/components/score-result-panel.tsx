@@ -59,6 +59,7 @@ export function ScoreResultPanel({
   const probabilityPercent = probability * 100;
   const thresholdPercent = threshold * 100;
   const isHighRisk = result.prediction === 1;
+  const displayedModelVersion = modelVersion ?? result.model_version;
   const maxContribution = Math.max(
     0,
     ...result.reasons.map((reason) => Math.abs(reason.shap_value)),
@@ -136,7 +137,7 @@ export function ScoreResultPanel({
         </div>
         <div>
           <dt>Model version</dt>
-          <dd>{modelVersion || "Not provided by the score API"}</dd>
+          <dd>{displayedModelVersion || "Not provided by the score response"}</dd>
         </div>
       </dl>
 

@@ -6,6 +6,7 @@ export type ScoreReason = {
 
 export type ScoreResult = {
   variant: "standard" | "thin_file";
+  model_version: string;
   default_probability: number;
   decision_threshold: number;
   prediction: 0 | 1;

@@ -20,6 +20,7 @@ class FakeModel:
 class FakeModelLoader:
     def __init__(self):
         self.metadata = {
+            "version": "test-v1",
             "variants": {
                 "standard": {
                     "input_features": ["EXT_SOURCE_1", "AMT_CREDIT"],
@@ -50,6 +51,8 @@ class ScoringServiceTests(unittest.TestCase):
 
         self.assertEqual(scores.standard.default_probability, 0.2)
         self.assertEqual(scores.thin_file.default_probability, 0.4)
+        self.assertEqual(scores.standard.model_version, "test-v1")
+        self.assertEqual(scores.thin_file.model_version, "test-v1")
         self.assertEqual(
             loader.models["standard"].received_features.columns.tolist(),
             ["EXT_SOURCE_1", "AMT_CREDIT"],
@@ -73,6 +76,7 @@ class ScoringServiceTests(unittest.TestCase):
             score = service.score(request)
 
         self.assertEqual(score.variant, "thin_file")
+        self.assertEqual(score.model_version, "test-v1")
         self.assertEqual(
             loader.models["thin_file"].received_features.columns.tolist(),
             ["AMT_CREDIT"],
