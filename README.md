@@ -10,21 +10,15 @@ platform that presents calibrated risk estimates and plain-language reasons.
 ## Project status
 
 Planning documents are in `docs/`. Dataset intake, application-table EDA,
-<<<<<<< HEAD
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
-artifacts are complete. Calibration and cost-threshold analysis are complete;
-web application work remains pending; see [docs/Progress.md](docs/Progress.md) for blockers and
-=======
-leakage-safe model comparison, holdout evaluation, standard/thin-file model
-artifacts, calibration, and threshold analysis are complete. Web application
-work remains pending; see [docs/Progress.md](docs/Progress.md) for blockers and
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
-the current ticket status.
+artifacts, calibration, and threshold analysis are complete. The backend API
+core is in place; see [docs/Progress.md](docs/Progress.md) for remaining work.
 
 ## Data
 
-Place the unmodified Home Credit Default Risk competition files under `data/`;
-the `data/` directory is excluded from Git.
+Place only `application_train.csv` and `application_test.csv` from the Home
+Credit Default Risk competition under `data/`; the `data/` directory is
+excluded from Git. Supplementary tables are out of scope.
 The uploaded tables have been validated: `application_train.csv` has 307,511
 rows and 122 columns, including `TARGET`; `application_test.csv` has 48,744
 rows and 121 columns and does not include `TARGET`. The training-table column
@@ -54,11 +48,7 @@ python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
 python -m src.ml.calibration
-<<<<<<< HEAD
-python -m src.ml.thresholds
-=======
 python -m src.ml.threshold_analysis
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 python -m unittest discover -s tests -v
 python -m unittest backend.tests.test_health -v
 python -m uvicorn backend.app.main:app --reload
@@ -83,18 +73,11 @@ features, compares it with the standard model, and adds the thin-file artifact.
 using out-of-fold predictions from the training partition only; it evaluates
 the untouched holdout once and saves aggregate Brier scores and calibration
 curves under `reports/calibration/v1/`.
-<<<<<<< HEAD
-`src.ml.thresholds` evaluates calibrated standard and thin-file models on the
-untouched holdout at threshold 0.5 and at a configurable minimum-cost threshold.
-It reports aggregate confusion matrices and asymmetric FP/FN costs without
-saving applicant-level predictions.
-=======
 `src.ml.threshold_analysis` sweeps calibrated standard and thin-file variants
 on the untouched holdout across 99 thresholds and equal, 5x false-negative,
 and 10x false-negative illustrative cost profiles. It saves aggregate threshold
 metrics and cost curves under `reports/threshold_analysis/v1/`; these unit
 costs are not real lending costs.
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 These scripts save no applicant-level predictions.
 
 ## Model files

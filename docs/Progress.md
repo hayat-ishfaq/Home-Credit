@@ -3,15 +3,9 @@
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
-<<<<<<< HEAD
-**Last updated:** 7 December 2026  
-**Current phase:** E1 Modeling (Lab Core); CL-004 literature verification pending  
-**Overall completion:** 25 of 72 items (35%)
-=======
 **Last updated:** 10 December 2026  
-**Current phase:** Modeling and literature foundation complete; supplementary data decisions and research experiments pending  
-**Overall completion:** 23 of 72 items (32%)
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
+**Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
+**Overall completion:** 27 of 72 items (38%)
 
 ---
 
@@ -27,7 +21,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Area | Done | Total | % | Status |
 |---|---|---|---|---|
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
-| E0: Setup and Data | 2 | 5 | 40% | In progress |
+| E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
 | E3: Backend and API | 3 | 10 | 30% | In progress |
@@ -35,23 +29,13 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-<<<<<<< HEAD
-| **Total** | **25** | **72** | **35%** | |
+| **Total** | **27** | **72** | **38%** | |
 
 ## Next actions
 
-1. CL-004: complete the P0 literature validation; Google Scholar verification remains unresolved.
-2. CL-020: begin leakage-safe benchmark experiments for the research extension.
-3. CL-027: define the final 10 to 15 application-form inputs after CL-025 dependencies.
-=======
-| **Total** | **23** | **72** | **32%** | |
-
-## Next actions
-
-1. CL-005: decide whether to add the supplementary-table aggregation before starting platform work.
-2. CL-020: plan the first repeated benchmark experiment after the P0/P1 modeling foundation is stable.
-3. CL-030: begin the FastAPI service after the research-experiment scope is fixed.
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
+1. CL-034: add thin-file mode and model comparison to the API.
+2. CL-020: plan the application-table research benchmark.
+3. CL-027: select app inputs after its documented research dependency is met.
 
 ## Checklists
 
@@ -78,7 +62,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-002** Download Kaggle data and write the data dictionary (P0, S)
 - [x] **CL-003** Exploratory data analysis notebook (P0, M)
 - [x] **CL-004** Validate the dataset through research papers (P0, S)
-- [ ] **CL-005** Aggregate supplementary tables to applicant level (P1, L)
+- [ ] **CL-005** Aggregate supplementary tables to applicant level (P1, L) — out of scope; use only the two application CSVs
 
 ### E1: Modeling (Lab Core)
 
@@ -252,20 +236,6 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ## CL-017 Probability calibration (complete)
 
-- Applied 3-fold stratified sigmoid calibration to both calibrated XGBoost artifacts using 246,008 training rows only. The untouched 61,503-row holdout was used once for evaluation.
-- Standard XGBoost Brier score changed from 0.0675529 uncalibrated to 0.0682214 calibrated. Thin-file changed from 0.0705906 to 0.0710479.
-- Calibration curves and metrics are saved under `reports/calibration/v1/`; calibrated artifacts and SHA-256 checksums were reloaded and verified.
-- ROC-AUC and average precision are unchanged because calibration transforms probability values, not ranking.
-
-## CL-018 Cost-based threshold analysis (complete)
-
-- Evaluated both calibrated variants at threshold 0.5 and with an observed-score minimum-cost threshold using FN cost 5 and FP cost 1.
-- Standard XGBoost: threshold 0.5 cost 23,731 (0.385851/applicant); minimum-cost threshold 0.133520 cost 20,623 (0.335317/applicant), recall 0.362538 and F1 0.311338.
-- Thin-file XGBoost: threshold 0.5 cost 24,609 (0.400127/applicant); minimum-cost threshold 0.151610 cost 22,646 (0.368210/applicant), recall 0.235045 and F1 0.238455.
-- Results are aggregate holdout-only evidence and are saved under `reports/thresholds/v1/`; the selected costs are configurable assumptions, not real-world lending costs.
-
-## CL-017 Probability calibration (complete)
-
 - Applied Platt/sigmoid calibration to both calibrated XGBoost variants using 3-fold stratified cross-validation only on the 246,008-row training partition.
 - Calibration used `ensemble=False`, so each variant retains one full-training base estimator plus its fitted sigmoid calibrator.
 - The untouched 61,503-row holdout was used only for one final aggregate calibration evaluation.
@@ -313,28 +283,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - Planning documents completed (PRD, architecture, security, frontend spec, ticket list, this file).
 - Local scaffold started for CL-001. User selected Next.js and decided gender and age will appear as app inputs.
 - Hosting, deadlines, paper format and GitHub publishing remain undecided. Planning documents need a privacy review before publishing.
-- Three dataset-related research citations were added to README and `paper/references.bib`; Google Scholar confirmation and citation into the paper draft are still pending.
+- Three dataset-related research citations were added to README and `paper/references.bib`.
 - Kaggle CLI is not required: the provided local files were used and README documents manual placement under the Git-ignored `data/` directory.
-<<<<<<< HEAD
-- Both application tables were validated; CL-002 and CL-003 are complete, with CL-004 literature verification pending.
-- CL-002 through CL-003 and CL-010 through CL-018 are complete. XGBoost is the selected and saved standard model; sigmoid calibration and cost-threshold analysis are complete.
-- CL-017 used 246,008 training rows for 3-fold sigmoid calibration and one untouched 61,503-row holdout evaluation. CL-018 used FP cost 1 and FN cost 5; standard minimum-cost threshold 0.133520 and thin-file threshold 0.151610.
-- Training-only CV, the user's model selection, final holdout evaluation, and standard/thin-file artifact checks are complete. The model comparison is a single-split result and has not been significance-tested.
-- Corrected stale project-status notes and made rerunning the standard artifact saver preserve an integrity-checked thin-file artifact. All 14 unit tests pass, `pip check` is clean, and approximately 1.7 GB is free on C:.
-=======
-- Both application tables were validated; CL-002, CL-003 and CL-004 are complete.
-- CL-002 through CL-003 and CL-010 through CL-016 are complete. XGBoost is the selected and saved standard model; calibration and threshold analysis remain pending.
-- Training-only CV, the user's model selection, final holdout evaluation, and standard/thin-file artifact checks are complete. The model comparison is a single-split result and has not been significance-tested.
-- Corrected stale project-status notes and made rerunning the standard artifact saver preserve an integrity-checked thin-file artifact. All 14 unit tests pass, `pip check` is clean, and approximately 1.7 GB is free on C:.
 
 ### Week of 10 December 2026
 
 - CL-004 is complete: three dataset-related publications were independently checked through Crossref, OpenAlex and arXiv. Google Scholar remained blocked by request verification.
-- CL-017 and CL-018 are complete: Platt/sigmoid calibration and cost-threshold sensitivity are saved under `reports/calibration/v1/` and `reports/threshold_analysis/v1/`.
+- CL-017 and CL-018 are complete: sigmoid calibration and cost-threshold sensitivity are saved under `reports/calibration/v1/` and `reports/threshold_analysis/v1/`.
 - Calibration and threshold results use only aggregate holdout values; no applicant-level predictions are exported.
-- The 20-test Python suite passes.
 - Calibration slightly worsened the holdout Brier score for both variants; this is recorded rather than presented as a calibration improvement.
-- Real false-positive and false-negative costs remain a product/analyst decision. CL-038 and CL-046 will consume the confirmed cost inputs later.
+- Cost profiles are illustrative assumptions, not real applicant-review or default-loss costs.
+- The project scope is limited to `application_train.csv` and `application_test.csv`; supplementary tables are excluded.
+- The existing `backend/` service supplies `/health`, checksum-verified model loading, and the schema-validated `/score` endpoint (CL-030 through CL-032).
 
 ### Template for later weeks
 
@@ -353,4 +313,3 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 04_Frontend_Spec_CreditLens.docx | Screens, behaviour, fields, wording |
 | 05_Feature_Ticket_List_CreditLens.docx | Actionable tasks with definitions of done |
 | Progress.md | This file |
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
