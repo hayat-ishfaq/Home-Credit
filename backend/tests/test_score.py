@@ -1,4 +1,5 @@
 import unittest
+import math
 
 from fastapi.testclient import TestClient
 
@@ -42,9 +43,11 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertIn(payload["variant"], {"standard", "thin_file"})
         self.assertGreaterEqual(payload["default_probability"], 0.0)
         self.assertLessEqual(payload["default_probability"], 1.0)
+        self.assertGreaterEqual(len(payload["reasons"]), 1)
         self.assertLessEqual(len(payload["reasons"]), 5)
         for reason in payload["reasons"]:
             self.assertIn(reason["effect"], {"increases_risk", "decreases_risk"})
+            self.assertTrue(math.isfinite(reason["shap_value"]))
 
     def test_compare_returns_standard_and_thin_file_scores(self):
         project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"

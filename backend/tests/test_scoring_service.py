@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from backend.app.schemas.score import ScoreRequest
+from backend.app.schemas.score import ReasonCode, ScoreRequest
 from backend.app.services.scoring import ScoringService
 
 
@@ -43,8 +43,9 @@ class ScoringServiceTests(unittest.TestCase):
         loader = FakeModelLoader()
         service = ScoringService(loader)
         applicant = {"EXT_SOURCE_1": 0.8, "AMT_CREDIT": 1000.0}
+        reasons = [ReasonCode(feature="AMT_CREDIT", shap_value=0.1, effect="increases_risk")]
 
-        with patch.object(ScoringService, "_reason_codes", return_value=[]):
+        with patch.object(ScoringService, "_reason_codes", return_value=reasons):
             scores = service.compare(applicant)
 
         self.assertEqual(scores.standard.default_probability, 0.2)
@@ -66,8 +67,9 @@ class ScoringServiceTests(unittest.TestCase):
             variant="thin_file",
             applicant={"EXT_SOURCE_1": 0.8, "AMT_CREDIT": 1000.0},
         )
+        reasons = [ReasonCode(feature="AMT_CREDIT", shap_value=0.1, effect="increases_risk")]
 
-        with patch.object(ScoringService, "_reason_codes", return_value=[]):
+        with patch.object(ScoringService, "_reason_codes", return_value=reasons):
             score = service.score(request)
 
         self.assertEqual(score.variant, "thin_file")

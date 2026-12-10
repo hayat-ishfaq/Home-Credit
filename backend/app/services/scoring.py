@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import shap
 
-from ..schemas.score import ScoreCompareResponse, ScoreRequest, ScoreResponse
+from ..schemas.score import ReasonCode, ScoreCompareResponse, ScoreRequest, ScoreResponse
 from src.ml.preprocessing import EXTERNAL_SCORE_COLUMNS
 
 
@@ -61,38 +61,48 @@ class ScoringService:
         return ScoreCompareResponse(standard=standard, thin_file=thin_file)
 
     @staticmethod
-    def _reason_codes(model: Any, frame: pd.DataFrame) -> list[dict[str, float | str]]:
-        """Return up to five local SHAP reasons without storing applicant values."""
-        try:
-            calibrated_classifiers = getattr(model, "calibrated_classifiers_", None)
-            pipeline = calibrated_classifiers[0].estimator if calibrated_classifiers else model
+    def _reason_codes(model: Any, frame: pd.DataFrame) -> list[ReasonCode]:
+        """Return the five largest local SHAP contributions for one applicant."""
+        calibrated_classifiers = getattr(model, "calibrated_classifiers_", None)
+        pipeline = calibrated_classifiers[0].estimator if calibrated_classifiers else model
 
-            cleaner = pipeline.named_steps["preprocessing"]
-            cleaned = cleaner.named_steps["application_cleaner"].transform(frame)
-            matrix = cleaner.named_steps["column_transformer"].transform(cleaned)
-            if hasattr(matrix, "toarray"):
-                matrix = matrix.toarray()
+        cleaner = pipeline.named_steps["preprocessing"]
+        cleaned = cleaner.named_steps["application_cleaner"].transform(frame)
+        matrix = cleaner.named_steps["column_transformer"].transform(cleaned)
+        if hasattr(matrix, "toarray"):
+            matrix = matrix.toarray()
 
-            feature_names = cleaner.named_steps["column_transformer"].get_feature_names_out()
-            classifier = pipeline.named_steps["classifier"]
-            shap_values = np.asarray(shap.TreeExplainer(classifier).shap_values(matrix))
-            if shap_values.ndim == 3:
-                shap_values = shap_values[:, :, 1]
-            values = shap_values[0] if shap_values.ndim == 2 else shap_values.reshape(-1)
+        feature_names = cleaner.named_steps["column_transformer"].get_feature_names_out()
+        classifier = pipeline.named_steps["classifier"]
+        shap_values = np.asarray(
+            shap.TreeExplainer(classifier).shap_values(matrix),
+            dtype=np.float64,
+        )
+        if shap_values.ndim == 3:
+            if shap_values.shape[2] != 2:
+                raise ValueError("SHAP returned an unsupported class dimension.")
+            shap_values = shap_values[:, :, 1]
+        if shap_values.ndim != 2 or shap_values.shape[0] != 1:
+            raise ValueError("SHAP must return one contribution vector for the applicant.")
+        if shap_values.shape[1] != len(feature_names):
+            raise ValueError("SHAP contributions do not match the transformed feature schema.")
 
-            ranked = sorted(
-                zip(feature_names.tolist(), values.tolist()),
-                key=lambda item: abs(float(item[1])),
-                reverse=True,
-            )[:5]
-            return [
-                {
-                    "feature": str(feature).replace("numeric__", "").replace("categorical__", ""),
-                    "shap_value": float(value),
-                    "effect": "increases_risk" if float(value) > 0 else "decreases_risk",
-                }
-                for feature, value in ranked
-                if np.isfinite(value)
-            ]
-        except Exception:
-            return []
+        contributions = shap_values[0]
+        if not np.isfinite(contributions).all():
+            raise ValueError("SHAP returned non-finite contribution values.")
+
+        top_indices = np.argsort(np.abs(contributions))[::-1][:5]
+        return [
+            ReasonCode(
+                feature=str(feature_names[index]).replace("numeric__", "").replace(
+                    "categorical__", ""
+                ),
+                shap_value=float(contributions[index]),
+                effect=(
+                    "increases_risk"
+                    if contributions[index] > 0
+                    else "decreases_risk"
+                ),
+            )
+            for index in top_indices
+        ]

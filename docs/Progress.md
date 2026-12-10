@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 28 of 72 items (39%)
+**Overall completion:** 29 of 72 items (40%)
 
 ---
 
@@ -24,12 +24,12 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
-| E3: Backend and API | 4 | 10 | 40% | In progress |
+| E3: Backend and API | 5 | 10 | 50% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **28** | **72** | **39%** | |
+| **Total** | **29** | **72** | **40%** | |
 
 ## Next actions
 
@@ -92,7 +92,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-030** FastAPI skeleton and health endpoint (P0, S)
 - [x] **CL-031** Model loader with checksum verification (P0, M)
 - [x] **CL-032** POST /score with schema validation (P0, M)
-- [ ] **CL-033** Reason codes from SHAP (P0, M)
+- [x] **CL-033** Reason codes from SHAP (P0, M)
 - [x] **CL-034** Thin-file mode and /score/compare (P0, S)
 - [ ] **CL-035** Batch endpoint (P1, M)
 - [ ] **CL-036** Database schema and migrations (P1, M)
@@ -260,6 +260,12 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - `POST /score` accepts standard and thin-file variants. Thin-file scoring ignores the three `EXT_SOURCE` values while continuing to reject unrelated unexpected fields.
 - `POST /score/compare` returns standard and thin-file scores for the same applicant in one response.
 - Added service tests for feature handling, comparison results, and non-mutation of the request, plus an API integration test against a real application row.
+
+## CL-033 SHAP reason codes (complete)
+
+- `/score` and `/score/compare` include up to five typed local SHAP contributions, with direction labels and no applicant values in the explanation.
+- SHAP failures and invalid contribution shapes now surface as request failures instead of silently returning an empty explanation.
+- An API test verifies that a real application-row score includes finite, directional reason codes.
 
 ## Risks and blockers
 
