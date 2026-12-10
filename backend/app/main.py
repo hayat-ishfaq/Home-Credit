@@ -1,10 +1,11 @@
 """CreditLens FastAPI application."""
 
 import os
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -19,10 +20,13 @@ from .routers.settings import router as settings_router
 from .schemas.score import (
     BatchScoreRequest,
     BatchScoreResponse,
+    MAX_BATCH_SIZE,
+    ScoreInputSchemaResponse,
     ScoreCompareRequest,
     ScoreCompareResponse,
     ScoreRequest,
     ScoreResponse,
+    ScoreVariant,
 )
 from .security.auth import get_current_user
 from .security.authorization import (
@@ -114,6 +118,89 @@ def load_verified_models() -> None:
 def health() -> dict[str, str]:
     """Report API availability without loading applicant data or models."""
     return {"status": "ok", "service": "creditlens-api"}
+
+
+@app.get(
+    "/score/schema",
+    response_model=ScoreInputSchemaResponse,
+    dependencies=[require_roles("risk_manager", "analyst")],
+)
+def score_input_schema(
+    request: Request,
+    variant: ScoreVariant = Query(default="standard"),
+) -> ScoreInputSchemaResponse:
+    """Return the active model's input field names and CSV parsing types."""
+    loader = getattr(request.app.state, "model_loader", None)
+    metadata = getattr(loader, "metadata", None)
+    variants = metadata.get("variants") if isinstance(metadata, Mapping) else None
+    model_variant = variants.get(variant) if isinstance(variants, Mapping) else None
+    features = model_variant.get("input_features") if isinstance(model_variant, Mapping) else None
+    if (
+        not isinstance(features, list)
+        or not features
+        or not all(isinstance(feature, str) and feature for feature in features)
+        or len(set(features)) != len(features)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Scoring input schema is temporarily unavailable.",
+        )
+
+    try:
+        model = loader.get(variant)
+        calibrated_classifiers = getattr(model, "calibrated_classifiers_", None)
+        pipeline = (
+            calibrated_classifiers[0].estimator
+            if calibrated_classifiers
+            else model
+        )
+        preprocessor = pipeline.named_steps["preprocessing"]
+        column_transformer = preprocessor.named_steps["column_transformer"]
+        transformed_columns = {
+            name: columns
+            for name, _transformer, columns in column_transformer.transformers_
+            if name in {"numeric", "categorical"}
+        }
+        numeric_after_cleaning = set(transformed_columns["numeric"])
+        categorical_features = set(transformed_columns["categorical"])
+    except (AttributeError, IndexError, KeyError, TypeError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Scoring input schema is temporarily unavailable.",
+        ) from exc
+
+    derived_numeric = {
+        "AGE_YEARS",
+        "EMPLOYED_YEARS",
+        "DAYS_EMPLOYED_ANOMALY",
+    }
+    numeric_features = numeric_after_cleaning - derived_numeric
+    numeric_features.update(
+        feature
+        for feature in ("DAYS_BIRTH", "DAYS_EMPLOYED")
+        if feature in features
+    )
+    feature_set = set(features)
+    if (
+        numeric_features & categorical_features
+        or numeric_features | categorical_features != feature_set
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Scoring input schema is temporarily unavailable.",
+        )
+
+    return ScoreInputSchemaResponse(
+        variant=variant,
+        features=features,
+        numeric_features=[
+            feature for feature in features if feature in numeric_features
+        ],
+        categorical_features=[
+            feature for feature in features if feature in categorical_features
+        ],
+        max_batch_size=MAX_BATCH_SIZE,
+    )
 
 
 @app.post(

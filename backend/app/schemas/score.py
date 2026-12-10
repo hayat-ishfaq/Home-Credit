@@ -5,13 +5,24 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 MAX_BATCH_SIZE = 100
+ScoreVariant = Literal["standard", "thin_file"]
 
 
 class ScoreRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    variant: Literal["standard", "thin_file"] = "standard"
+    variant: ScoreVariant = "standard"
     applicant: dict[str, Any]
+
+
+class ScoreInputSchemaResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    variant: ScoreVariant
+    features: list[str] = Field(min_length=1)
+    numeric_features: list[str] = Field(min_length=1)
+    categorical_features: list[str] = Field(min_length=1)
+    max_batch_size: int = Field(gt=0, le=MAX_BATCH_SIZE)
 
 
 class ReasonCode(BaseModel):

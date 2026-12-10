@@ -168,18 +168,19 @@ npm run dev
 ```
 
 Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` when the backend is not
-running at `http://localhost:8000`. The current frontend foundation includes
-the responsive workspace shell, design tokens and a starter dashboard; the
-score page validates the approved 14-field applicant form and includes a
-synthetic sample. The form does not send data to the API yet: the active API
-models require the full application feature set, while the separate compact
-form-model candidates have not been integrated. Its result panel is ready for a
-typed API response, but no sample score is fabricated; the current scoring
-response includes the model version, and Low/Medium risk bands await a defined
-lower cut-off. The authenticated model-information page displays the active
-version, aggregate metrics, calibration curves and known limitations. The
-frontend keeps access tokens in memory and uses the HttpOnly refresh cookie to
-restore sessions; set `AUTH_COOKIE_SECURE=false` for local HTTP development.
+running at `http://localhost:8000`. Authenticated pages include the dashboard,
+model information, fairness, prediction history, cost and threshold settings,
+and batch scoring. The score page validates the approved 14-field applicant
+form and includes a synthetic sample, but it does not send data to the API yet:
+the active API models require the full application feature set, while the
+separate compact form-model candidates have not been integrated. No sample
+score is fabricated, and Low/Medium risk bands await a defined lower cut-off.
+Batch templates use the selected active model's exact input schema; the browser
+validates CSV files up to 5 MB and the API's 100-row limit before an explicit
+scoring action. Invalid rows are excluded and reported, and downloaded CSV
+values are protected against spreadsheet formula injection. The frontend keeps
+access tokens in memory and uses the HttpOnly refresh cookie to restore
+sessions; set `AUTH_COOKIE_SECURE=false` for local HTTP development.
 The backend permits only explicit CORS origins through `CORS_ALLOWED_ORIGINS`
 (defaulting to the localhost and 127.0.0.1 development origins); configure the
 exact frontend origin or origins for deployment.

@@ -79,6 +79,37 @@ class ScoreEndpointTests(unittest.TestCase):
             token, _ = mint_access_token(user)
         return {"Authorization": f"Bearer {token}"}
 
+    def test_score_schema_returns_variant_features_and_types_to_scoring_roles(self):
+        for variant in ("standard", "thin_file"):
+            response = self.client.get(
+                f"/score/schema?variant={variant}",
+                headers=self.authorization("analyst"),
+            )
+            self.assertEqual(response.status_code, 200)
+            schema = response.json()
+            features = model_loader.metadata["variants"][variant]["input_features"]
+            numeric_features = set(schema["numeric_features"])
+            categorical_features = set(schema["categorical_features"])
+            self.assertEqual(schema["variant"], variant)
+            self.assertEqual(schema["features"], features)
+            self.assertEqual(numeric_features | categorical_features, set(features))
+            self.assertFalse(numeric_features & categorical_features)
+            self.assertIn("DAYS_BIRTH", numeric_features)
+            self.assertIn("CODE_GENDER", categorical_features)
+            self.assertEqual(schema["max_batch_size"], 100)
+            self.assertEqual(
+                "EXT_SOURCE_1" in features,
+                variant == "standard",
+            )
+
+        admin = self.client.get(
+            "/score/schema?variant=standard",
+            headers=self.authorization("admin"),
+        )
+        unauthenticated = self.client.get("/score/schema?variant=standard")
+        self.assertEqual(admin.status_code, 403)
+        self.assertEqual(unauthenticated.status_code, 401)
+
     @staticmethod
     def applicant():
         project_data = (

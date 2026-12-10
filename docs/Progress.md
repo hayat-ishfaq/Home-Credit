@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 50 of 72 items (69%)
+**Overall completion:** 52 of 72 items (72%)
 
 ---
 
@@ -25,11 +25,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 7 | 11 | 64% | In progress |
-| E5: Security and Access | 2 | 6 | 33% | In progress |
+| E4: Frontend | 8 | 11 | 73% | In progress |
+| E5: Security and Access | 3 | 6 | 50% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **50** | **72** | **69%** | |
+| **Total** | **52** | **72** | **72%** | |
 
 ## Next actions
 
@@ -105,7 +105,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-041** Score Applicant form with validation (P0, M)
 - [ ] **CL-042** Result panel (P0, M)
 - [ ] **CL-043** Thin-file switch and compare view (P0, M)
-- [ ] **CL-044** Batch upload screen (P1, M)
+- [x] **CL-044** Batch upload screen (P1, M)
 - [x] **CL-045** History list and detail (P1, M)
 - [x] **CL-046** Cost and threshold screen (P1, M)
 - [x] **CL-047** Model information page (P2, S)
@@ -118,7 +118,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-060** Authentication (P1, M)
 - [x] **CL-061** Role-based access control (P1, M)
 - [ ] **CL-062** API keys and rate limiting (P2, M)
-- [ ] **CL-063** Upload limits and CSV sanitization (P1, S)
+- [x] **CL-063** Upload limits and CSV sanitization (P1, S)
 - [ ] **CL-064** Audit logging (P2, S)
 - [ ] **CL-065** Secrets and repository hygiene (P0, S)
 
@@ -340,6 +340,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-045 is complete: `/history` uses the owner-scoped prediction endpoint for ID search, model/source/outcome/date filters and pagination; read-only detail pages show saved prediction metadata and reason codes without applicant inputs. Analysts and Risk Managers can access history; Admins are denied in the UI as well as by the API. Frontend lint and production build pass.
 - CL-049 is complete: the dashboard keeps its quick actions and now loads active model metadata and the current versioned threshold from authenticated endpoints. The recent-predictions widget requests only the first five records for Analysts and Risk Managers, linking to read-only details; Admins and signed-out users are not sent prediction-history requests. Loading, error, empty, password-change and role-restricted states are explicit. Frontend lint and production build pass.
 - CL-046 is complete: the authenticated cost-and-threshold screen compares standard and thin-file variants, explores the 0.01 holdout sweep with an illustrative cost curve, displays the selected confusion matrix, and lets Risk Managers save versioned thresholds and cost ratios. Added `GET /settings/cost/analysis`, which serves provenance-checked aggregate counts only; no applicant-level values or automatically recommended threshold are exposed. Frontend lint/build and all seven cost-settings API tests pass.
+- CL-044 is complete: the role-restricted `/batch` page downloads exact-schema templates, validates UTF-8 CSVs in-browser, reports rejected rows, scores valid rows only after an explicit action, and displays/downloads aligned results without applicant feature values. Added authenticated `GET /score/schema` from the active model pipeline; uploads are limited to 5 MB and the API's 100-row maximum. Frontend lint/build, the 16 scoring API tests, and focused CSV parser/export assertions pass.
+- CL-063 is complete for the browser CSV workflow: extension/content-type/UTF-8/schema/row checks reject unsuitable files before scoring, and exported CSV cells are prefixed when formula-like. The existing JSON batch endpoint enforces the stricter 100-applicant limit; applicant features are sent only when the user explicitly starts scoring and are not persisted by the API.
 
 ### Template for later weeks
 
