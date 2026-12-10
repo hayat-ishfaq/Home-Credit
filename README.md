@@ -168,7 +168,10 @@ the responsive workspace shell, design tokens and a starter dashboard; the
 score page validates the approved 14-field applicant form and includes a
 synthetic sample. The form does not send data to the API yet: the active API
 models require the full application feature set, while the separate compact
-form-model candidates have not been integrated.
+form-model candidates have not been integrated. Its result panel is ready for a
+typed API response, but no sample score is fabricated; the current scoring
+response also omits a model version, and Low/Medium risk bands await a defined
+lower cut-off.
 `src/lib/api-client.ts` accepts an access token from its caller, disables
 response caching, and exposes consistent errors for 401, 403, 422, 429 and
 server failures. It does not persist access tokens; callers are responsible

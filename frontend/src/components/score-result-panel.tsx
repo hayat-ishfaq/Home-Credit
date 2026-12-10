@@ -1,0 +1,194 @@
+import type { ScoreResult } from "@/lib/score-types";
+
+type ScoreResultPanelProps = {
+  result?: ScoreResult | null;
+  modelVersion?: string | null;
+};
+
+const probabilityFormatter = new Intl.NumberFormat("en", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+const contributionFormatter = new Intl.NumberFormat("en", {
+  maximumFractionDigits: 4,
+  signDisplay: "always",
+});
+
+export function ScoreResultPanel({
+  result,
+  modelVersion,
+}: ScoreResultPanelProps) {
+  if (!result) {
+    return (
+      <section
+        aria-labelledby="score-result-title"
+        className="score-result-panel"
+      >
+        <div className="result-panel-heading">
+          <div>
+            <p className="eyebrow">RESULT</p>
+            <h2 id="score-result-title">Score result</h2>
+          </div>
+          <span className="result-state">Waiting</span>
+        </div>
+        <div className="result-empty-state">
+          <span aria-hidden="true" className="result-empty-mark">
+            —
+          </span>
+          <h3>No score yet</h3>
+          <p>
+            A probability and explanations will appear here after scoring is
+            connected to the 14-field form.
+          </p>
+        </div>
+        <p className="result-panel-note">
+          The current API requires full model inputs. This panel does not create
+          or display sample predictions.
+        </p>
+        <p className="result-disclaimer">
+          Decision support only. Trained on a public dataset. Not for real
+          lending decisions. A person should make the final decision.
+        </p>
+      </section>
+    );
+  }
+
+  const probability = Math.min(1, Math.max(0, result.default_probability));
+  const threshold = Math.min(1, Math.max(0, result.decision_threshold));
+  const probabilityPercent = probability * 100;
+  const thresholdPercent = threshold * 100;
+  const isHighRisk = result.prediction === 1;
+  const maxContribution = Math.max(
+    0,
+    ...result.reasons.map((reason) => Math.abs(reason.shap_value)),
+  );
+
+  return (
+    <section
+      aria-labelledby="score-result-title"
+      aria-live="polite"
+      className="score-result-panel"
+    >
+      <div className="result-panel-heading">
+        <div>
+          <p className="eyebrow">RESULT</p>
+          <h2 id="score-result-title">Score result</h2>
+        </div>
+        <span className="result-mode">
+          {result.variant === "thin_file" ? "Thin-file" : "Standard"}
+        </span>
+      </div>
+
+      <div className="result-probability">
+        <span className="result-label">Default probability</span>
+        <span className="probability-value">
+          {probabilityFormatter.format(probability)}
+        </span>
+      </div>
+
+      <div
+        aria-label={`Default probability ${probabilityFormatter.format(probability)}; decision threshold ${probabilityFormatter.format(threshold)}`}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={probabilityPercent}
+        aria-valuetext={`${probabilityFormatter.format(probability)} default probability`}
+        className="probability-meter"
+        role="meter"
+      >
+        <span
+          aria-hidden="true"
+          className="probability-meter-fill"
+          style={{ width: `${probabilityPercent}%` }}
+        />
+        <span
+          aria-hidden="true"
+          className="probability-threshold-marker"
+          style={{ left: `${thresholdPercent}%` }}
+        />
+      </div>
+      <div className="probability-scale">
+        <span>0%</span>
+        <span className="threshold-caption">
+          Threshold {probabilityFormatter.format(threshold)}
+        </span>
+        <span>100%</span>
+      </div>
+
+      <div
+        className={`result-risk-badge ${isHighRisk ? "risk-high" : "risk-unclassified"}`}
+      >
+        <span aria-hidden="true">{isHighRisk ? "!" : "i"}</span>
+        <strong>
+          {isHighRisk ? "High risk" : "Below decision threshold"}
+        </strong>
+      </div>
+      <p className="risk-band-note">
+        {isHighRisk
+          ? "Detailed review recommended."
+          : "The lower risk-band cut-off is not defined, so this result is not labeled Low or Medium."}
+      </p>
+
+      <dl className="result-metadata">
+        <div>
+          <dt>Model mode</dt>
+          <dd>{result.variant === "thin_file" ? "Thin-file" : "Standard"}</dd>
+        </div>
+        <div>
+          <dt>Model version</dt>
+          <dd>{modelVersion || "Not provided by the score API"}</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="score-reasons-title" className="reasons-section">
+        <h3 id="score-reasons-title">What influenced this score</h3>
+        <p className="reasons-caption">
+          Explains the model, not the real-world cause.
+        </p>
+        {result.reasons.length > 0 ? (
+          <ol className="reason-list">
+            {result.reasons.slice(0, 5).map((reason) => {
+              const magnitude = Math.abs(reason.shap_value);
+              const barWidth =
+                maxContribution === 0 ? 0 : (magnitude / maxContribution) * 100;
+              const increasesRisk = reason.effect === "increases_risk";
+
+              return (
+                <li className="reason-item" key={reason.feature}>
+                  <div className="reason-heading">
+                    <span className="reason-feature">{reason.feature}</span>
+                    <span
+                      className={`reason-effect ${increasesRisk ? "effect-increase" : "effect-decrease"}`}
+                    >
+                      <span aria-hidden="true">{increasesRisk ? "↑" : "↓"}</span>
+                      {increasesRisk ? "Raises risk" : "Lowers risk"}
+                    </span>
+                  </div>
+                  <div aria-hidden="true" className="reason-bar-track">
+                    <span
+                      className={`reason-bar ${increasesRisk ? "bar-increase" : "bar-decrease"}`}
+                      style={{ width: `${barWidth}%` }}
+                    />
+                  </div>
+                  <span className="reason-value">
+                    Contribution {contributionFormatter.format(reason.shap_value)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="reason-data-unavailable">
+            No explanation data was returned. Do not treat this as a complete
+            score result.
+          </p>
+        )}
+      </section>
+
+      <p className="result-disclaimer">
+        Decision support only. Trained on a public dataset. Not for real lending
+        decisions. A person should make the final decision.
+      </p>
+    </section>
+  );
+}
