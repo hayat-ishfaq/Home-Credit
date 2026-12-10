@@ -53,7 +53,10 @@ comparisons of eleven algorithms; it identifies XGBoost depth four as the best
 depth in its experiment. However, the accessible paper does not report the
 train/test split or random seed, CV fold count, most hyperparameters, or enough
 preprocessing detail to reproduce the procedure exactly. Its methods describe
-supplementary Home Credit tables, which are not available in this project.
+supplementary Home Credit tables. The professor approved an
+`application_train.csv`/`application_test.csv`-only scope for this project, so
+those supplementary tables are intentionally excluded; this limits exact
+replication of the paper's multi-table procedure.
 Accordingly, this work does not claim exact base-paper replication. The
 [protocol comparison notebook](../notebooks/02_base_paper_comparison.ipynb)
 records the reported methods, project choices and every known deviation.

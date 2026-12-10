@@ -5,13 +5,14 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 11 December 2026
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 64 of 72 items (89%)
+**Overall completion:** 64 of 71 in-scope items (90%); one item is N/A
 
 ---
 
 ## How to use this file
 
 - Tick a box (`- [x]`) when the item meets its definition of done in the Feature Ticket List.
+- Mark items outside the professor-approved project scope as N/A and exclude them from completion totals.
 - Update the progress table and the date at the top after each work session.
 - Record every important decision, blocker and weekly summary below, so the paper's method section can be written from facts.
 - Priority tags: **P0** needed for lab and first draft, **P1** platform core and main research, **P2** enhancement. Size: **S** under half a day, **M** about one day, **L** two days or more.
@@ -21,7 +22,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Area | Done | Total | % | Status |
 |---|---|---|---|---|
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
-| E0: Setup and Data | 4 | 5 | 80% | In progress |
+| E0: Setup and Data | 4 | 4 | 100% | Complete |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 6 | 8 | 75% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
@@ -29,11 +30,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 5 | 5 | 100% | Complete |
 | E7: Research Paper | 4 | 4 | 100% | Complete |
-| **Total** | **64** | **72** | **89%** | |
+| **Total** | **64** | **71** | **90%** | One ticket is N/A |
 
 ## Next actions
 
-1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
+1. Complete CL-023 as an application-only feature-set and external-score ablation; supplementary-table aggregates are outside the professor-approved scope.
 2. Complete CL-042 end to end by defining the lower risk-band cut-off and verifying the integrated form/API result flow; keep the compact candidate's separate fairness audit outstanding before any deployment beyond the research demo.
 3. CL-001 is complete; the public repository is https://github.com/hayat-ishfaq/Home-Credit and `main` tracks `origin/main`.
 4. CL-070 Dockerfiles and Docker Compose is complete at repository level; runtime Compose startup remains unverified because Docker is unavailable in this environment.
@@ -64,7 +65,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-002** Download Kaggle data and write the data dictionary (P0, S)
 - [x] **CL-003** Exploratory data analysis notebook (P0, M)
 - [x] **CL-004** Validate the dataset through research papers (P0, S)
-- [ ] **CL-005** Aggregate supplementary tables to applicant level (P1, L) — blocked/out of scope; requires `bureau.csv`, `bureau_balance.csv`, `previous_application.csv`, `POS_CASH_balance.csv`, `credit_card_balance.csv` and `installments_payments.csv`
+- **CL-005 — N/A:** Professor approved an application-train/test-only scope; supplementary-table aggregation is not required.
 
 ### E1: Modeling (Lab Core)
 
@@ -83,7 +84,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
 - [ ] **CL-021** Replicate the base paper setup (P1, M) — exact replication is not supported by the paper's undisclosed split, seed, preprocessing details and most hyperparameters; the prior SMOTE-before-split run is explicitly not a faithful or leakage-safe replication
 - [x] **CL-022** Imbalance handling comparison (P2, M)
-- [ ] **CL-023** Feature-set and external-score ablation (P1, L) — blocked on CL-005 F1–F3 aggregates; current application-only comparisons do not complete the required matrix
+- [ ] **CL-023** Application-only feature-set and external-score ablation (P1, L) — complete the ablation using `application_train.csv`; no supplementary-table aggregates are in scope
 - [x] **CL-024** Significance tests (P1, M)
 - [x] **CL-025** SHAP global, dependence and stability analysis (P1, L)
 - [x] **CL-026** Fairness audit (P1, M)
@@ -151,6 +152,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-11 | The research draft uses real saved holdout, calibration, fairness and SHAP artifacts | CL-080 and CL-081 populate the draft and validate the three local bibliography entries; venue formatting remains pending |
 | 2026-12-11 | Docker packaging uses separate PostgreSQL, API and Next.js services | CL-070 is complete in-repository; local container startup could not run because Docker is unavailable |
 | 2026-12-11 | The public GitHub repository is hayat-ishfaq/Home-Credit on branch main | CL-001 is complete; the local main branch tracks origin/main |
+| 2026-12-11 | The research dataset scope is `application_train.csv` and `application_test.csv` only | User confirmed the professor approved this scope; supplementary-table aggregation is not required |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |

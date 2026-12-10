@@ -119,8 +119,10 @@ metrics and mean/standard-deviation summaries under
 `src.ml.base_paper_replication` preserves a legacy SMOTE-before-split exercise.
 It is intentionally leakage-prone and is not a faithful reproduction of the
 paper: the paper does not disclose its split, seed, most hyperparameters, or
-enough preprocessing detail, and the project's supplementary tables are
-unavailable. The resampled test set has a different class balance, so these
+enough preprocessing detail. The professor-approved project scope uses only
+`application_train.csv` and `application_test.csv`; supplementary-table
+aggregation is intentionally out of scope. The resampled test set has a
+different class balance, so these
 legacy results must not be used for model selection or production. The
 [base-paper comparison notebook](notebooks/02_base_paper_comparison.ipynb)
 lists the supported comparisons and deviations.
