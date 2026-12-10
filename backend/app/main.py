@@ -12,6 +12,7 @@ from .db.models import BatchJob, ModelVersion, User
 from .db.session import get_session
 from .routers.auth import router as auth_router
 from .routers.history import router as history_router
+from .routers.settings import router as settings_router
 from .schemas.score import (
     BatchScoreRequest,
     BatchScoreResponse,
@@ -28,6 +29,7 @@ from .security.authorization import (
 )
 from .services.history import record_predictions
 from .services.model_loader import ModelLoader
+from .services.settings import current_cost_settings
 from .services.scoring import ScoringService
 
 app = FastAPI(
@@ -44,6 +46,7 @@ model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
 app.include_router(auth_router)
 app.include_router(history_router)
+app.include_router(settings_router)
 
 
 @app.get(
@@ -106,7 +109,8 @@ def score(
 ) -> ScoreResponse:
     """Return an aggregate calibrated default probability for one applicant."""
     try:
-        result = scoring_service.score(request)
+        cost_settings = current_cost_settings(session)
+        result = scoring_service.score(request, cost_settings.threshold)
         record_predictions(
             session,
             user,
@@ -135,7 +139,8 @@ def score_compare(
 ) -> ScoreCompareResponse:
     """Return scores from both model variants for the same applicant."""
     try:
-        result = scoring_service.compare(request.applicant)
+        cost_settings = current_cost_settings(session)
+        result = scoring_service.compare(request.applicant, cost_settings.threshold)
         record_predictions(
             session,
             user,
@@ -164,7 +169,8 @@ def score_batch(
 ) -> BatchScoreResponse:
     """Score one to 100 applicants with the requested model variant."""
     try:
-        result = scoring_service.score_batch(request)
+        cost_settings = current_cost_settings(session)
+        result = scoring_service.score_batch(request, cost_settings.threshold)
         now = datetime.now(timezone.utc)
         batch_job = BatchJob(
             user_id=user.id,

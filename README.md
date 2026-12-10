@@ -213,11 +213,26 @@ generic 404 response as a missing record. `GET /batch/{id}` applies the same
 owner check and returns the job summary and its recorded predictions.
 
 History records retain a SHA-256 applicant hash, not the submitted feature
-values. Risk-band filtering is deferred until CL-038 establishes the active
-cost-based band cut-offs; the API does not invent default band boundaries.
-Settings, model-information and fairness endpoints are still pending, as is
-API-key client access (CL-062). Keep the API private until the remaining
-controls and deployment security are complete.
+values. Risk-band filtering remains deferred until the product defines a
+lower band cut-off; the API does not invent one.
+
+## Cost and threshold settings
+
+`GET /settings/cost` is available to all account roles. `PUT /settings/cost`
+is Risk-Manager-only and accepts a positive finite `cost_ratio` (missed-default
+cost relative to lost-good-customer cost) and a `threshold` between 0 and 1.
+Each update creates a new immutable setting version. The latest threshold is
+applied to subsequent single, compare and batch scores and recorded with each
+prediction.
+
+Until a setting is saved, the API reports version 0 with a 5:1 illustrative
+cost ratio and the scoring default threshold of 0.5. These are research/demo
+defaults, not real lending costs. The ratio is stored as the Risk Manager's
+cost preference; changing it does not automatically optimize a threshold from
+holdout data. The live expected-cost recommendation UI (CL-046) and a separate
+lower risk-band cut-off remain future work. Model-information and fairness
+endpoints and API-key client access (CL-039, CL-062) are also pending. Keep the
+API private until the remaining controls and deployment security are complete.
 
 ## Model files
 

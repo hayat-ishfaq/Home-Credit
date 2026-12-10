@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 41 of 72 items (57%)
+**Overall completion:** 42 of 72 items (58%)
 
 ---
 
@@ -24,17 +24,17 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
-| E3: Backend and API | 8 | 10 | 80% | In progress |
+| E3: Backend and API | 9 | 10 | 90% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **41** | **72** | **57%** | |
+| **Total** | **42** | **72** | **58%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
-2. Implement the Risk Manager settings API (CL-038); its active cost-based band cut-offs will enable risk-band filtering in history.
+2. Start the P0 frontend foundation (CL-040); the UI's risk-band lower cut-off still needs a product definition before it can be exposed.
 
 ## Checklists
 
@@ -96,7 +96,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-035** Batch endpoint (P1, M)
 - [x] **CL-036** Database schema and migrations (P1, M)
 - [x] **CL-037** History endpoints (P1, M)
-- [ ] **CL-038** Settings endpoint for cost and threshold (P1, S)
+- [x] **CL-038** Settings endpoint for cost and threshold (P1, S)
 - [ ] **CL-039** Model information and fairness endpoints (P2, M)
 
 ### E4: Frontend
@@ -155,6 +155,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-10 | The applicant form uses 14 selected fields; age and gender are optional | User-selected fields; evaluate separate standard (14-field) and thin-file (13-field) model candidates before API integration |
 | 2026-12-10 | Authentication uses Argon2id, 15-minute access tokens, 30-day rotating refresh sessions and five-failure/15-minute lockouts | CL-060 implementation defaults; refresh credentials are HttpOnly/SameSite=Strict and Secure by default |
 | 2026-12-10 | Scoring is limited to Risk Managers and Analysts; Admin, health, auth and API-documentation access is explicitly controlled | CL-061 uses database-backed roles on every request, blocks normal access during forced password change, and fails closed if an API route has no explicit policy |
+| 2026-12-10 | Cost ratio and decision threshold are versioned; ratio changes do not auto-select a threshold | CL-038 retains a 5:1 illustrative research default and the existing 0.5 scoring default; Risk Managers provide the active threshold explicitly |
 
 ## Open questions
 
@@ -328,7 +329,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 - CL-060 is complete: added `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` and `GET /auth/me`. Passwords use Argon2id, and new passwords must be at least 10 characters and pass zxcvbn's strength threshold. Access tokens are HS256-signed, expire after 15 minutes and use `AUTH_JWT_SECRET`; opaque refresh tokens expire after 30 days, are stored as hashes, rotate on refresh and are revoked on logout or password change. The refresh cookie is HttpOnly, SameSite=Strict and Secure by default. Hashed account/IP identifiers in `login_throttles` enforce five failures per 15-minute window followed by a 15-minute lockout; login failures share a generic response. Added an environment-driven administrator bootstrap that requires a password change on first use and does not provide public registration. Migration `ee6d9f69fb1a` adds refresh sessions, login throttles and the forced-password-change flag. Eight auth tests cover login, account/IP lockouts, password policy, forced change, refresh rotation/revocation, missing-secret failure and admin bootstrap. At CL-060 completion scoring was unprotected; CL-061 now secures those routes as recorded below.
 - CL-061 is complete for the currently implemented routes. Scoring, comparison and batch routes allow Risk Managers and Analysts and deny Admins; authenticated routes require a live account with the current database role, and forced-password-change accounts cannot use normal protected functionality. Health and authentication-session endpoints declare explicit public policies; interactive API documentation requires authentication. Startup validation rejects any API route without exactly one policy. Tests cover each scoring role, denied Admin and anonymous access, forced password change, immediate role-change enforcement, protected documentation and deny-by-default validation.
-- CL-037 is complete for the current API data model. Successful single, compare and batch scoring requests now persist prediction results, model versions, source, timestamps and owner IDs; applicant features are represented only by their SHA-256 hash. `GET /predictions` supports ID search, date, model variant, source and binary-outcome filters with bounded pagination; prediction details include reason codes. Analysts see only their own predictions and batch jobs, Risk Managers can see all, Admins are denied, and foreign object IDs return a generic 404. Migration `ea1dcab862fa` adds prediction source and batch-job linkage. Risk-band filtering remains deferred until CL-038 defines active cost-based cut-offs; no arbitrary band boundary was introduced.
+- CL-037 is complete for the current API data model. Successful single, compare and batch scoring requests now persist prediction results, model versions, source, timestamps and owner IDs; applicant features are represented only by their SHA-256 hash. `GET /predictions` supports ID search, date, model variant, source and binary-outcome filters with bounded pagination; prediction details include reason codes. Analysts see only their own predictions and batch jobs, Risk Managers can see all, Admins are denied, and foreign object IDs return a generic 404. Migration `ea1dcab862fa` adds prediction source and batch-job linkage. Risk-band filtering remains deferred until the product defines a lower band cut-off; no arbitrary boundary was introduced.
+- CL-038 is complete: `GET /settings/cost` is available to all account roles and Risk-Manager-only `PUT /settings/cost` appends versioned cost-ratio and threshold values to the existing settings table. The latest threshold is applied to single, compare and batch scoring and saved on every prediction. Version 0 reports the existing 0.5 scorer default and the illustrative 5:1 ratio used by the threshold-analysis script; these are not real lending costs. The endpoint stores the Risk Manager's ratio but does not optimize thresholds from holdout data. Tests cover role permissions, validation, append-only versions and threshold propagation.
 
 ### Template for later weeks
 

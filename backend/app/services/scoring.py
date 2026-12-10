@@ -23,10 +23,16 @@ class ScoringService:
     def __init__(self, model_loader: Any):
         self.model_loader = model_loader
 
-    def score(self, request: ScoreRequest) -> ScoreResponse:
+    def score(
+        self,
+        request: ScoreRequest,
+        threshold: float = 0.5,
+    ) -> ScoreResponse:
         metadata = self.model_loader.metadata
         if metadata is None:
             raise RuntimeError("Models are not loaded.")
+        if not 0.0 <= threshold <= 1.0:
+            raise ValueError("Threshold must be between 0 and 1.")
 
         variant = request.variant
         input_features = metadata["variants"][variant]["input_features"]
@@ -47,7 +53,6 @@ class ScoringService:
         model = self.model_loader.get(variant)
         probability = float(model.predict_proba(frame)[:, 1][0])
 
-        threshold = 0.5
         reasons = self._reason_codes(model, frame)
         return ScoreResponse(
             variant=variant,
@@ -57,20 +62,33 @@ class ScoringService:
             reasons=reasons,
         )
 
-    def compare(self, applicant: dict[str, Any]) -> ScoreCompareResponse:
+    def compare(
+        self,
+        applicant: dict[str, Any],
+        threshold: float = 0.5,
+    ) -> ScoreCompareResponse:
         """Score the same applicant with standard and thin-file feature sets."""
         standard = self.score(
-            ScoreRequest(variant="standard", applicant=dict(applicant))
+            ScoreRequest(variant="standard", applicant=dict(applicant)),
+            threshold,
         )
         thin_file = self.score(
-            ScoreRequest(variant="thin_file", applicant=dict(applicant))
+            ScoreRequest(variant="thin_file", applicant=dict(applicant)),
+            threshold,
         )
         return ScoreCompareResponse(standard=standard, thin_file=thin_file)
 
-    def score_batch(self, request: BatchScoreRequest) -> BatchScoreResponse:
+    def score_batch(
+        self,
+        request: BatchScoreRequest,
+        threshold: float = 0.5,
+    ) -> BatchScoreResponse:
         """Score every applicant with one selected variant or fail the batch."""
         results = [
-            self.score(ScoreRequest(variant=request.variant, applicant=dict(applicant)))
+            self.score(
+                ScoreRequest(variant=request.variant, applicant=dict(applicant)),
+                threshold,
+            )
             for applicant in request.applicants
         ]
         return BatchScoreResponse(results=results)
