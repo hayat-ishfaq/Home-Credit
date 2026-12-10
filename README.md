@@ -41,6 +41,37 @@ copy was consulted at a [pinned source revision](https://raw.githubusercontent.c
 
 ## Setup and run
 
+### Quick web demo
+
+Use Python 3.13, Node.js 22 and a local shell from the project root. The
+following setup does not publish or expose the application outside localhost.
+
+```powershell
+python -m pip install -r requirements.txt
+alembic upgrade head
+
+$env:AUTH_JWT_SECRET = "replace-with-a-local-random-secret-at-least-32-characters"
+$env:AUTH_COOKIE_SECURE = "false"
+$env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+$env:ADMIN_EMAIL = "admin@example.test"
+$env:ADMIN_INITIAL_PASSWORD = "Replace7-This-Local-Password!"
+python -m backend.app.security.bootstrap_admin
+
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:3000`. Sign in with the bootstrap administrator, then
+change the initial password through the account control. Use only synthetic
+applicant data. The API is available at `http://127.0.0.1:8000/health`.
+
 From the project root, install the pinned Python dependencies and create the
 reproducible stratified split:
 
@@ -192,6 +223,20 @@ does not invent acceptable gap thresholds.
 response caching, and exposes consistent errors for 401, 403, 422, 429 and
 server failures. It does not persist access tokens; callers are responsible
 for handling session expiry and signing in again.
+
+### Screenshots
+
+The following captures show the signed-out local demo state. Authentication
+screens and protected data pages are not photographed with real credentials or
+applicant records.
+
+![CreditLens dashboard](docs/screenshots/dashboard-signed-out.png)
+
+![CreditLens batch scoring page](docs/screenshots/batch-signed-out.png)
+
+For a role-aware demonstration sequence, follow
+[docs/end-to-end-demo.md](docs/end-to-end-demo.md). It distinguishes live flows
+from the remaining 14-field API and lower-risk-band blockers.
 
 ## Database
 

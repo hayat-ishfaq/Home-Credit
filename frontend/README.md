@@ -24,3 +24,5 @@ environment and allow the frontend's exact origin using
 The model-information page is available to authenticated account roles; the
 fairness dashboard is limited to Admins and Risk Managers and displays
 descriptive aggregate rates, not pass/fail fairness decisions.
+The repository-level [README](../README.md) contains the complete API, database,
+authentication, Docker and screenshot setup.

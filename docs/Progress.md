@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 56 of 72 items (78%)
+**Overall completion:** 57 of 72 items (79%)
 
 ---
 
@@ -27,9 +27,9 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E3: Backend and API | 10 | 10 | 100% | Complete |
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
-| E6: DevOps and Quality | 1 | 5 | 20% | In progress |
+| E6: DevOps and Quality | 3 | 5 | 60% | In progress |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **56** | **72** | **78%** | |
+| **Total** | **58** | **72** | **81%** | |
 
 ## Next actions
 
@@ -37,7 +37,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
 3. Resume CL-001 before CL-065 repository hygiene/publishing work; GitHub publishing remains paused.
 4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
-5. CL-073 README and screenshots is next for the documentation/demo epic; CL-074 remains a final end-to-end rehearsal.
+5. CL-071 deployment remains blocked until a hosting choice is made.
 
 ## Checklists
 
@@ -130,8 +130,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [ ] **CL-070** Dockerfiles and Docker Compose (P1, M)
 - [ ] **CL-071** Deploy the demo (P1, M)
 - [x] **CL-072** Automated tests (P1, M)
-- [ ] **CL-073** README, requirements and screenshots (P0, S)
-- [ ] **CL-074** End-to-end demo script (P2, S)
+- [x] **CL-073** README, requirements and screenshots (P0, S)
+- [x] **CL-074** End-to-end demo script (P2, S)
 
 ### E7: Research Paper
 
@@ -354,6 +354,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-062 is complete: Risk Managers and Analysts create, list, and revoke their own 32-byte-random API keys; Admins can list or revoke any key. Keys are stored as hashes, shown once, scoped to score/batch routes, and accepted only through `X-API-Key`. Added database-backed atomic per-IP, per-key, and per-endpoint fixed-window quotas (120/IP, 60/key, 30 score/key, 10 batch/key per minute) with HTTP 429 and `Retry-After`. Key creation/revocation is audited. Migration, lifecycle/scope/rate-limit tests, and the complete backend suite pass.
 - CL-050 is complete: Admin-only `/admin/users`, `/admin/api-keys`, and `/admin/audit-logs` screens provide account provisioning/search/role/status management, key oversight/revocation, and read-only event review. Admin-created accounts require a strong temporary password and forced change at first sign-in. Deactivation revokes refresh sessions and API keys; Administrators cannot demote or deactivate their own account. The frontend hides Admin navigation from non-Admins and uses authenticated, no-store requests. Frontend lint/build and all 61 backend tests (26 subtests) pass.
 - CL-072 is complete: GitHub Actions now runs Alembic upgrades/checks, all backend tests, frontend ESLint, and the Next.js production build on pushes and pull requests. Docker and hosting behavior remain separate CL-070/CL-071 concerns.
+- CL-073 is complete: the README now provides pinned Python/npm setup, local API/frontend startup, initial-admin bootstrap, Docker and quality commands, and dataset/model caveats. It includes local signed-out dashboard and batch-page screenshots under `docs/screenshots/`.
+- CL-074 is complete: [docs/end-to-end-demo.md](end-to-end-demo.md) provides a written local walkthrough for sign-in, roles, applicant scoring caveats, thin-file status, batch upload, cost/threshold settings and Admin oversight. It explicitly avoids fabricated scores and real applicant data.
 
 ### Template for later weeks
 
