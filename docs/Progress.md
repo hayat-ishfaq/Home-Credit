@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 31 of 72 items (43%)
+**Overall completion:** 32 of 72 items (44%)
 
 ---
 
@@ -23,18 +23,19 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 0 | 8 | 0% | Not started |
+| E2: Research Experiments | 1 | 8 | 13% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **31** | **72** | **43%** | |
+| **Total** | **32** | **72** | **44%** | |
 
 ## Next actions
 
-1. CL-020: plan the application-table research benchmark.
-2. CL-027: select app inputs after its documented research dependency is met.
+1. CL-021: replicate the base-paper setup and compare it with the leakage-safe benchmark.
+2. CL-022: compare imbalance-handling strategies under a common protocol.
+3. CL-024: run paired significance tests across benchmark folds.
 
 ## Checklists
 
@@ -77,7 +78,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ### E2: Research Experiments
 
-- [ ] **CL-020** Leakage-safe benchmark of extended models (P1, L)
+- [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
 - [ ] **CL-021** Replicate the base paper setup (P1, M)
 - [ ] **CL-022** Imbalance handling comparison (P2, M)
 - [ ] **CL-023** Feature-set and external-score ablation (P1, L)
@@ -314,6 +315,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - The project scope is limited to `application_train.csv` and `application_test.csv`; supplementary tables are excluded.
 - The existing `backend/` service supplies `/health`, checksum-verified model loading, and the schema-validated `/score` endpoint (CL-030 through CL-032).
 - CL-036 is complete: SQLAlchemy models and an Alembic initial migration define all eight database tables. SQLite migration upgrade/downgrade and schema parity pass locally; PostgreSQL is supported by the configured URL but was not tested against a running server. Application records store a hash field only, and the scoring API is not yet wired to persist data.
+- CL-020 is complete: logistic regression, random forest, XGBoost, LightGBM and CatBoost were compared using 3-fold, 2-repeat stratified CV (six folds per model) on the 246,008 saved training rows. Only `application_train.csv` and its saved training indices were used; the holdout and `application_test.csv` were not used. Fold-level metrics and mean/SD summaries are under `reports/model_selection/v1/`. XGBoost had the highest mean PR-AUC (0.23863), followed by CatBoost (0.23761), LightGBM (0.23659), logistic regression (0.22447) and random forest (0.21484). Configurations were fixed rather than tuned in this benchmark.
 
 ### Template for later weeks
 

@@ -44,6 +44,7 @@ reproducible stratified split:
 python -m pip install -r requirements.txt
 python -m src.ml.splits
 python -m src.ml.model_selection
+python -m src.ml.research_benchmark
 python -m src.ml.model_evaluation
 python -m src.ml.model_artifacts
 python -m src.ml.thin_file
@@ -60,6 +61,12 @@ only on the training indices and transform the holdout only for final
 evaluation. `src.ml.model_selection` compares logistic regression, LightGBM
 and XGBoost with the same three-candidate, three-fold stratified CV budget
 inside the training split; it does not use or score the holdout.
+`src.ml.research_benchmark` compares logistic regression, random forest,
+XGBoost, LightGBM and CatBoost using fixed configurations and 3-fold,
+2-repeat stratified CV on the saved training indices. It writes fold-level
+metrics and mean/standard-deviation summaries under
+`reports/model_selection/v1/`; it does not use the holdout or
+`application_test.csv`.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata
