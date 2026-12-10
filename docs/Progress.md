@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 57 of 72 items (79%)
+**Overall completion:** 59 of 72 items (82%)
 
 ---
 
@@ -27,17 +27,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E3: Backend and API | 10 | 10 | 100% | Complete |
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
-| E6: DevOps and Quality | 3 | 5 | 60% | In progress |
+| E6: DevOps and Quality | 4 | 5 | 80% | In progress |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **58** | **72** | **81%** | |
+| **Total** | **59** | **72** | **82%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
-3. Resume CL-001 before CL-065 repository hygiene/publishing work; GitHub publishing remains paused.
+3. Resume GitHub publishing (CL-001) separately; repository hygiene is complete and publishing remains paused until the remote decision is resolved.
 4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
 5. CL-071 deployment remains blocked until a hosting choice is made.
+6. CL-080 to CL-083 are ready to start once report source artifacts are assembled.
 
 ## Checklists
 
@@ -123,7 +124,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-062** API keys and rate limiting (P2, M)
 - [x] **CL-063** Upload limits and CSV sanitization (P1, S)
 - [x] **CL-064** Audit logging (P2, S)
-- [ ] **CL-065** Secrets and repository hygiene (P0, S)
+- [x] **CL-065** Secrets and repository hygiene (P0, S)
 
 ### E6: DevOps and Quality
 
@@ -147,6 +148,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-10 | Admin-created users receive an Admin-supplied temporary password and must change it at first sign-in | User-selected CL-050 account-provisioning policy; plaintext credentials are excluded from audit events |
 | 2026-12-10 | Docker Compose will use PostgreSQL plus separate API and Next.js containers | CL-070 deployment packaging uses a migration-before-start API command and the browser-reachable API URL as a build argument |
 | 2026-12-11 | Automated quality uses GitHub Actions for backend tests, migration checks, frontend lint and frontend build | CL-072 keeps the existing test suite and production build executable in CI without publishing a container or GitHub remote |
+| 2026-12-11 | Secret and repository hygiene excludes credentials, databases, private keys and raw data | CL-065 documents safe secret handling and keeps `.env`, key, database and data patterns out of Git and Docker contexts |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |
@@ -356,6 +358,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-072 is complete: GitHub Actions now runs Alembic upgrades/checks, all backend tests, frontend ESLint, and the Next.js production build on pushes and pull requests. Docker and hosting behavior remain separate CL-070/CL-071 concerns.
 - CL-073 is complete: the README now provides pinned Python/npm setup, local API/frontend startup, initial-admin bootstrap, Docker and quality commands, and dataset/model caveats. It includes local signed-out dashboard and batch-page screenshots under `docs/screenshots/`.
 - CL-074 is complete: [docs/end-to-end-demo.md](end-to-end-demo.md) provides a written local walkthrough for sign-in, roles, applicant scoring caveats, thin-file status, batch upload, cost/threshold settings and Admin oversight. It explicitly avoids fabricated scores and real applicant data.
+- CL-065 is complete: `.gitignore` and `.dockerignore` exclude environment files, databases, private keys and raw data; `SECURITY.md` documents secret handling, credential rotation and private vulnerability reporting. No credential or private-key files are tracked.
 
 ### Template for later weeks
 

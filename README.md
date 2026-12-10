@@ -6,6 +6,7 @@ platform that presents calibrated risk estimates and plain-language reasons.
 
 > **Decision support only.** This project uses public competition data. Do not
 > enter real personal information or use its outputs for real lending decisions.
+> Repository secret handling and reporting guidance are in [SECURITY.md](SECURITY.md).
 
 ## Project status
 

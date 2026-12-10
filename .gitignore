@@ -17,6 +17,10 @@ data/
 *.db
 *.sqlite
 *.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Jupyter
 .ipynb_checkpoints/
