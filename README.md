@@ -183,6 +183,10 @@ restore sessions; set `AUTH_COOKIE_SECURE=false` for local HTTP development.
 The backend permits only explicit CORS origins through `CORS_ALLOWED_ORIGINS`
 (defaulting to the localhost and 127.0.0.1 development origins); configure the
 exact frontend origin or origins for deployment.
+The fairness dashboard is restricted to Admins and Risk Managers; it compares
+aggregate group rates and max-minus-min gaps at the fixed audit threshold.
+These results are descriptive, not a fairness certification, and the dashboard
+does not invent acceptable gap thresholds.
 `src/lib/api-client.ts` accepts an access token from its caller, disables
 response caching, and exposes consistent errors for 401, 403, 422, 429 and
 server failures. It does not persist access tokens; callers are responsible

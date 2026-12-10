@@ -21,3 +21,6 @@ For local HTTP development, set `AUTH_COOKIE_SECURE=false` in the backend
 environment and allow the frontend's exact origin using
 `CORS_ALLOWED_ORIGINS`. The default CORS list includes `localhost:3000` and
 `127.0.0.1:3000`; use explicit trusted origins in deployment.
+The model-information page is available to authenticated account roles; the
+fairness dashboard is limited to Admins and Risk Managers and displays
+descriptive aggregate rates, not pass/fail fairness decisions.

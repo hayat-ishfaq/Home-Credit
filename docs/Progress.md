@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 46 of 72 items (64%)
+**Overall completion:** 47 of 72 items (65%)
 
 ---
 
@@ -25,11 +25,11 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 3 | 11 | 27% | In progress |
+| E4: Frontend | 4 | 11 | 36% | In progress |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **46** | **72** | **64%** | |
+| **Total** | **47** | **72** | **65%** | |
 
 ## Next actions
 
@@ -109,7 +109,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [ ] **CL-045** History list and detail (P1, M)
 - [ ] **CL-046** Cost and threshold screen (P1, M)
 - [x] **CL-047** Model information page (P2, S)
-- [ ] **CL-048** Fairness dashboard (P2, M)
+- [x] **CL-048** Fairness dashboard (P2, M)
 - [ ] **CL-049** Dashboard home (P2, S)
 - [ ] **CL-050** Admin screens (P2, M)
 
@@ -336,6 +336,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-041 is complete: added the complete CL-027 14-field applicant form, with required/optional labels, training-data category options, input bounds, blur/submit validation, inline errors, first-invalid-field focus, reset, and a synthetic sample. The age, employment and ID-issue year values are converted to negative day counts; blank optional fields become `null`. The form performs no API request because the active backend requires the full model feature set and the compact app-input candidates are not integrated. `npm run lint`, `npm run build`, and browser checks for the 14 controls, invalid-submit focus, valid sample flow, and mobile width passed.
 - CL-042 result-panel UI is implemented but remains incomplete against its end-to-end definition of done. The score page now has a responsive, typed panel with a probability gauge, threshold marker, explainability bars, model-mode/version display and disclaimer. It avoids inventing sample scores or Low/Medium labels. Score responses now include the active model version; completion is still blocked by the 14-field/API mismatch and the undefined lower risk-band cut-off.
 - CL-047 is complete: the authenticated `/models` page displays the active model version and provenance-backed metadata, both variants' aggregate holdout metrics, an accessible before/after calibration chart and explicit known limits. Added shared sign-in, session restoration and logout controls; access tokens remain in memory and refresh tokens stay in the HttpOnly cookie. Credentialed CORS is restricted to configured explicit frontend origins. Frontend lint/build and all 40 backend tests pass.
+- CL-048 is complete: the `/fairness` dashboard is limited in the UI to Admins and Risk Managers and consumes the protected aggregate fairness endpoint. Selectors compare gender or age-band groups, model variants, and approval/TPR/FPR; accessible charts, group-level tables, max-minus-min gaps, minimum-size exclusions and explanatory caveats are shown without pass/fail judgments or applicant-level data. Frontend lint/build passed; browser checks covered selectors, null-rate handling, role restriction and mobile width.
 
 ### Template for later weeks
 
