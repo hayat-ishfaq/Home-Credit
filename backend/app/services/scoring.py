@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 import shap
 
-from ..schemas.score import ScoreRequest, ScoreResponse
+from ..schemas.score import ScoreCompareResponse, ScoreRequest, ScoreResponse
+from src.ml.preprocessing import EXTERNAL_SCORE_COLUMNS
 
 
 class ScoringService:
@@ -22,19 +23,17 @@ class ScoringService:
 
         variant = request.variant
         input_features = metadata["variants"][variant]["input_features"]
-        values = request.applicant
+        values = dict(request.applicant)
 
         missing = [feature for feature in input_features if feature not in values]
-        unexpected = sorted(set(values) - set(input_features))
+        ignored_thin_file_features = (
+            set(EXTERNAL_SCORE_COLUMNS) if variant == "thin_file" else set()
+        )
+        unexpected = sorted(set(values) - set(input_features) - ignored_thin_file_features)
         if missing:
             raise ValueError("Missing applicant features: " + ", ".join(missing))
         if unexpected:
             raise ValueError("Unexpected applicant features: " + ", ".join(unexpected))
-
-        if variant == "thin_file":
-            values["EXT_SOURCE_1"] = None
-            values["EXT_SOURCE_2"] = None
-            values["EXT_SOURCE_3"] = None
 
         row = {feature: values.get(feature, None) for feature in input_features}
         frame = pd.DataFrame([row], columns=input_features)
@@ -50,6 +49,16 @@ class ScoringService:
             prediction=int(probability >= threshold),
             reasons=reasons,
         )
+
+    def compare(self, applicant: dict[str, Any]) -> ScoreCompareResponse:
+        """Score the same applicant with standard and thin-file feature sets."""
+        standard = self.score(
+            ScoreRequest(variant="standard", applicant=dict(applicant))
+        )
+        thin_file = self.score(
+            ScoreRequest(variant="thin_file", applicant=dict(applicant))
+        )
+        return ScoreCompareResponse(standard=standard, thin_file=thin_file)
 
     @staticmethod
     def _reason_codes(model: Any, frame: pd.DataFrame) -> list[dict[str, float | str]]:

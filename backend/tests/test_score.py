@@ -46,6 +46,30 @@ class ScoreEndpointTests(unittest.TestCase):
         for reason in payload["reasons"]:
             self.assertIn(reason["effect"], {"increases_risk", "decreases_risk"})
 
+    def test_compare_returns_standard_and_thin_file_scores(self):
+        project_data = __import__("pathlib").Path(__file__).resolve().parents[2] / "data" / "application_train.csv"
+        if not project_data.is_file():
+            self.skipTest("Training CSV is unavailable.")
+
+        import pandas as pd
+        frame = pd.read_csv(project_data, nrows=1)
+        frame = frame.drop(columns=["TARGET", "SK_ID_CURR"])
+        applicant = frame.iloc[0].where(frame.iloc[0].notna(), None).to_dict()
+
+        response = self.client.post(
+            "/score/compare",
+            json={"applicant": applicant},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(set(payload), {"standard", "thin_file"})
+        self.assertEqual(payload["standard"]["variant"], "standard")
+        self.assertEqual(payload["thin_file"]["variant"], "thin_file")
+        for variant in ("standard", "thin_file"):
+            self.assertGreaterEqual(payload[variant]["default_probability"], 0.0)
+            self.assertLessEqual(payload[variant]["default_probability"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

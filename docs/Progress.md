@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 27 of 72 items (38%)
+**Overall completion:** 28 of 72 items (39%)
 
 ---
 
@@ -24,18 +24,18 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
-| E3: Backend and API | 3 | 10 | 30% | In progress |
+| E3: Backend and API | 4 | 10 | 40% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **27** | **72** | **38%** | |
+| **Total** | **28** | **72** | **39%** | |
 
 ## Next actions
 
-1. CL-034: add thin-file mode and model comparison to the API.
-2. CL-020: plan the application-table research benchmark.
-3. CL-027: select app inputs after its documented research dependency is met.
+1. CL-020: plan the application-table research benchmark.
+2. CL-027: select app inputs after its documented research dependency is met.
+3. CL-035: add batch scoring with input and upload limits.
 
 ## Checklists
 
@@ -93,7 +93,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-031** Model loader with checksum verification (P0, M)
 - [x] **CL-032** POST /score with schema validation (P0, M)
 - [ ] **CL-033** Reason codes from SHAP (P0, M)
-- [ ] **CL-034** Thin-file mode and /score/compare (P0, S)
+- [x] **CL-034** Thin-file mode and /score/compare (P0, S)
 - [ ] **CL-035** Batch endpoint (P1, M)
 - [ ] **CL-036** Database schema and migrations (P1, M)
 - [ ] **CL-037** History endpoints (P1, M)
@@ -254,6 +254,12 @@ Track overall development of the Home Credit default-risk lab, research paper an
   - Thin-file: equal cost 0.85, FN 5x 0.14, FN 10x 0.08.
 - These costs are unit-cost assumptions for sensitivity analysis, not real applicant-review or default-loss estimates. The threshold with the actual cost ratio must be chosen only after the responsible analyst confirms the real cost inputs.
 - Outputs are saved under `reports/threshold_analysis/v1/`, including the full aggregate sweep and cost curves.
+
+## CL-034 Thin-file scoring and comparison (complete)
+
+- `POST /score` accepts standard and thin-file variants. Thin-file scoring ignores the three `EXT_SOURCE` values while continuing to reject unrelated unexpected fields.
+- `POST /score/compare` returns standard and thin-file scores for the same applicant in one response.
+- Added service tests for feature handling, comparison results, and non-mutation of the request, plus an API integration test against a real application row.
 
 ## Risks and blockers
 

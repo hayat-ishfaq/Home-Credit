@@ -20,3 +20,16 @@ class ScoreResponse(BaseModel):
     decision_threshold: float = Field(default=0.5, ge=0, le=1)
     prediction: Literal[0, 1]
     reasons: list[dict[str, float | str]] = Field(default_factory=list)
+
+
+class ScoreCompareRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    applicant: dict[str, Any]
+
+
+class ScoreCompareResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    standard: ScoreResponse
+    thin_file: ScoreResponse

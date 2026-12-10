@@ -185,11 +185,7 @@
         "brier_score_before": 0.06755291558209874,
         "brier_score_after": 0.06822143030772139
       },
-<<<<<<< HEAD
       "sha256": "f696d3813e2bfb9236e1d80d8209e26e8fbd1cd57e121805d5d77de86d96631c",
-=======
-      "sha256": "446ddb7216cbf20d48863e7ab2f7ef4b792da6c2993b2b3b1afceb5ca4f86ab0",
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
       "reload_prediction_verified": true,
       "uncalibrated_holdout_metrics": {
         "threshold": 0.5,
@@ -216,11 +212,7 @@
           ]
         ]
       },
-<<<<<<< HEAD
       "calibrated_at_utc": "2026-12-07T10:51:30.967962+00:00"
-=======
-      "calibrated_at_utc": "2026-12-07T09:15:48.096444+00:00"
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
     },
     "thin_file": {
       "model": "xgboost",
@@ -393,11 +385,7 @@
         "brier_score_before": 0.07059057251685606,
         "brier_score_after": 0.07104790396940967
       },
-<<<<<<< HEAD
       "sha256": "87a9f98eef949fd0b0c408823b3207570dc1fdb204d46824fd374a006ff9ea4e",
-=======
-      "sha256": "8a94c7bcef6cb00aaba0204c709b4833f6b852a1f2f0ca52bf4c72b16a925222",
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
       "reload_prediction_verified": true,
       "uncalibrated_holdout_metrics": {
         "threshold": 0.5,
@@ -424,15 +412,8 @@
           ]
         ]
       },
-<<<<<<< HEAD
       "calibrated_at_utc": "2026-12-07T10:51:30.967962+00:00"
     }
   },
   "updated_at_utc": "2026-12-07T10:51:30.967962+00:00"
-=======
-      "calibrated_at_utc": "2026-12-07T09:15:48.096444+00:00"
-    }
-  },
-  "updated_at_utc": "2026-12-07T09:15:48.096444+00:00"
->>>>>>> 6e133a9 (Add cost-based threshold analysis for calibrated XGBoost variants)
 }

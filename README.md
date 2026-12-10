@@ -80,6 +80,10 @@ metrics and cost curves under `reports/threshold_analysis/v1/`; these unit
 costs are not real lending costs.
 These scripts save no applicant-level predictions.
 
+The API's `POST /score` endpoint supports either the standard or thin-file
+variant. `POST /score/compare` returns both scores for one applicant; the
+thin-file result excludes the three `EXT_SOURCE` features.
+
 ## Model files
 
 Only project-built model artifacts should be loaded. Never use a model file

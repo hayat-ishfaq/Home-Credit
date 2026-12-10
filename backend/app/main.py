@@ -4,7 +4,12 @@ from fastapi import FastAPI, HTTPException
 from pathlib import Path
 
 from .services.model_loader import ModelLoader
-from .schemas.score import ScoreRequest, ScoreResponse
+from .schemas.score import (
+    ScoreCompareRequest,
+    ScoreCompareResponse,
+    ScoreRequest,
+    ScoreResponse,
+)
 from .services.scoring import ScoringService
 
 app = FastAPI(
@@ -41,5 +46,19 @@ def score(request: ScoreRequest) -> ScoreResponse:
     """Return an aggregate calibrated default probability for one applicant."""
     try:
         return scoring_service.score(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post(
+    "/score/compare",
+    response_model=ScoreCompareResponse,
+    name="score_compare",
+    summary="Compare standard and thin-file scores",
+)
+def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
+    """Return scores from both model variants for the same applicant."""
+    try:
+        return scoring_service.compare(request.applicant)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
