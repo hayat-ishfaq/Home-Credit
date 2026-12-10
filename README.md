@@ -11,8 +11,9 @@ platform that presents calibrated risk estimates and plain-language reasons.
 
 Planning documents are in `docs/`. Dataset intake, application-table EDA,
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
-artifacts, calibration, and threshold analysis are complete. The backend API
-core is in place; see [docs/Progress.md](docs/Progress.md) for remaining work.
+artifacts, calibration, threshold analysis, SHAP stability analysis, and the
+gender/age fairness audit are complete. The backend API core is in place; see
+[docs/Progress.md](docs/Progress.md) for remaining work.
 
 ## Data
 
@@ -47,6 +48,7 @@ python -m src.ml.model_selection
 python -m src.ml.research_benchmark
 python -m src.ml.paired_significance
 python -m src.ml.shap_analysis
+python -m src.ml.fairness_audit
 python -m src.ml.base_paper_replication
 python -m src.ml.imbalance_comparison
 python -m src.ml.model_evaluation
@@ -95,6 +97,15 @@ dependence plots, feature ranks and pairwise rank stability, and validation
 PR-AUC permutation comparisons under `reports/explanations/v1/`. The holdout
 and `application_test.csv` are not used; permutation importance is restricted
 to each run's SHAP-leading features.
+`src.ml.fairness_audit` compares the checksum-verified, calibrated standard
+model with an XGBoost model refit without gender and age inputs, using the same
+selected hyperparameters and training-only sigmoid calibration. It reports
+approval-rate, TPR and FPR by gender and the EDA's age bands at the fixed 0.5
+threshold, plus max-minus-min gaps; groups under 100 applicants remain in the
+group table but are excluded from gap summaries. The saved holdout is used only
+for this final group evaluation, and `application_test.csv` is not used.
+Results are under `reports/fairness/v1/`; the comparison is descriptive and
+does not establish legal compliance or causal fairness.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata

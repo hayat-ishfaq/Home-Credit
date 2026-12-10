@@ -1,0 +1,68 @@
+{
+  "created_at_utc": "2026-12-10T11:57:07.620835+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "holdout_row_count": 61503,
+  "holdout_used_only_for_final_group_evaluation": true,
+  "holdout_used_for_model_selection": false,
+  "threshold_selected_on_holdout": false,
+  "application_test_used": false,
+  "model": "xgboost",
+  "model_variants": {
+    "with_sensitive_features": "checksum-verified CL-017 calibrated standard artifact",
+    "without_sensitive_features": "same selected XGBoost parameters and training-only sigmoid calibration; CODE_GENDER is dropped and DAYS_BIRTH is masked to all-missing so the shared preprocessor cannot derive age"
+  },
+  "calibration": {
+    "method": "Platt scaling (sigmoid)",
+    "cv_strategy": "StratifiedKFold",
+    "cv_splits": 3,
+    "ensemble": false,
+    "fitted_on_training_partition_only": true
+  },
+  "selected_parameters": {
+    "classifier__max_depth": 5
+  },
+  "sensitive_features_removed": [
+    "CODE_GENDER",
+    "DAYS_BIRTH"
+  ],
+  "group_definitions": {
+    "gender": "CODE_GENDER categories as recorded; missing values shown separately",
+    "age_band": {
+      "source": "DAYS_BIRTH converted to age in years using 365.25 days/year",
+      "bins_years": [
+        0,
+        25,
+        35,
+        45,
+        55,
+        65,
+        120
+      ],
+      "labels": [
+        "<25",
+        "25-34",
+        "35-44",
+        "45-54",
+        "55-64",
+        "65+"
+      ],
+      "out_of_range": "Reported as a separate group"
+    }
+  },
+  "threshold": 0.5,
+  "threshold_source": "Fixed project evaluation threshold of 0.5; no holdout-tuned or group-specific thresholds were used.",
+  "decision_rule": "Default risk is flagged when probability >= threshold; approval rate is the share with probability < threshold.",
+  "target_label": {
+    "positive": 1,
+    "meaning": "observed payment difficulty/default"
+  },
+  "group_gap_definition": "Absolute max-minus-min group rate among groups meeting the support rule.",
+  "minimum_group_size_for_gap": 100,
+  "low_support_groups_retained_in_group_report": true,
+  "interpretation_note": "Descriptive audit on one held-out split, not a legal compliance or causal fairness determination. Rates may be unstable for small groups. The no-sensitive model uses the standard model's selected hyperparameters without retuning.",
+  "group_metrics_file": "fairness_group_metrics.csv",
+  "gap_summary_file": "fairness_gap_summary.csv",
+  "gap_plot": "fairness_gap_comparison.png"
+}
