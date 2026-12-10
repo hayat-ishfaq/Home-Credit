@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete; E4 Frontend in progress
-**Overall completion:** 43 of 72 items (60%)
+**Overall completion:** 44 of 72 items (61%)
 
 ---
 
@@ -25,16 +25,16 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 9 | 10 | 90% | In progress |
-| E4: Frontend | 1 | 11 | 9% | In progress |
+| E4: Frontend | 2 | 11 | 18% | In progress |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **43** | **72** | **60%** | |
+| **Total** | **44** | **72** | **61%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
-2. Implement CL-041, the applicant scoring form and validation; define a risk-band lower cut-off before displaying a medium-risk band.
+2. Implement CL-042, the result panel. Scoring remains unconnected until the active API supports the separate 14-field form-model candidates.
 
 ## Checklists
 
@@ -102,7 +102,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 ### E4: Frontend
 
 - [x] **CL-040** Next.js project, layout and design tokens (P0, M)
-- [ ] **CL-041** Score Applicant form with validation (P0, M)
+- [x] **CL-041** Score Applicant form with validation (P0, M)
 - [ ] **CL-042** Result panel (P0, M)
 - [ ] **CL-043** Thin-file switch and compare view (P0, M)
 - [ ] **CL-044** Batch upload screen (P1, M)
@@ -332,6 +332,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-037 is complete for the current API data model. Successful single, compare and batch scoring requests now persist prediction results, model versions, source, timestamps and owner IDs; applicant features are represented only by their SHA-256 hash. `GET /predictions` supports ID search, date, model variant, source and binary-outcome filters with bounded pagination; prediction details include reason codes. Analysts see only their own predictions and batch jobs, Risk Managers can see all, Admins are denied, and foreign object IDs return a generic 404. Migration `ea1dcab862fa` adds prediction source and batch-job linkage. Risk-band filtering remains deferred until the product defines a lower band cut-off; no arbitrary boundary was introduced.
 - CL-038 is complete: `GET /settings/cost` is available to all account roles and Risk-Manager-only `PUT /settings/cost` appends versioned cost-ratio and threshold values to the existing settings table. The latest threshold is applied to single, compare and batch scoring and saved on every prediction. Version 0 reports the existing 0.5 scorer default and the illustrative 5:1 ratio used by the threshold-analysis script; these are not real lending costs. The endpoint stores the Risk Manager's ratio but does not optimize thresholds from holdout data. Tests cover role permissions, validation, append-only versions and threshold propagation.
 - CL-040 is complete: scaffolded a TypeScript, Tailwind and Next.js App Router frontend with a responsive sidebar, mobile menu, design tokens, accessible focus/skip navigation, a research-safe starter dashboard and a typed API request helper. The helper accepts caller-supplied access tokens without persisting them and maps 401, 403, 422, 429 and server errors to user-facing messages. `npm run lint` and `npm run build` passed; a browser smoke check confirmed the dashboard renders and the mobile navigation opens without horizontal overflow. Feature routes are reserved for later frontend tickets.
+- CL-041 is complete: added the complete CL-027 14-field applicant form, with required/optional labels, training-data category options, input bounds, blur/submit validation, inline errors, first-invalid-field focus, reset, and a synthetic sample. The age, employment and ID-issue year values are converted to negative day counts; blank optional fields become `null`. The form performs no API request because the active backend requires the full model feature set and the compact app-input candidates are not integrated. `npm run lint`, `npm run build`, and browser checks for the 14 controls, invalid-submit focus, valid sample flow, and mobile width passed.
 
 ### Template for later weeks
 
