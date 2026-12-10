@@ -17,6 +17,7 @@ COPY alembic.ini ./alembic.ini
 COPY backend ./backend
 COPY src ./src
 COPY models ./models
+COPY reports ./reports
 
 EXPOSE 8000
 

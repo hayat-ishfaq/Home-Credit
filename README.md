@@ -320,6 +320,21 @@ browser UI is available at `http://localhost:3000`, and the API at
 `http://localhost:8000`. Set `NEXT_PUBLIC_API_BASE_URL` to the browser-reachable
 API origin before building the frontend.
 
+## Automated quality checks
+
+GitHub Actions runs migration checks, all backend tests, frontend lint and
+frontend production build on pushes and pull requests through
+`.github/workflows/quality.yml`. Locally, run:
+
+```powershell
+alembic upgrade head
+alembic check
+python -m pytest backend/tests -q
+Set-Location frontend
+npm run lint
+npm run build
+```
+
 ## Cost and threshold settings
 
 `GET /settings/cost` is available to all account roles. `PUT /settings/cost`

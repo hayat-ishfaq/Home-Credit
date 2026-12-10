@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 55 of 72 items (76%)
+**Overall completion:** 56 of 72 items (78%)
 
 ---
 
@@ -27,9 +27,9 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E3: Backend and API | 10 | 10 | 100% | Complete |
 | E4: Frontend | 9 | 11 | 82% | In progress |
 | E5: Security and Access | 5 | 6 | 83% | In progress |
-| E6: DevOps and Quality | 0 | 5 | 0% | Not started |
+| E6: DevOps and Quality | 1 | 5 | 20% | In progress |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **55** | **72** | **76%** | |
+| **Total** | **56** | **72** | **78%** | |
 
 ## Next actions
 
@@ -37,6 +37,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
 3. Resume CL-001 before CL-065 repository hygiene/publishing work; GitHub publishing remains paused.
 4. CL-070 Dockerfiles and Docker Compose is partially prepared; runtime Compose startup remains unverified because Docker is unavailable in this environment.
+5. CL-073 README and screenshots is next for the documentation/demo epic; CL-074 remains a final end-to-end rehearsal.
 
 ## Checklists
 
@@ -128,7 +129,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 - [ ] **CL-070** Dockerfiles and Docker Compose (P1, M)
 - [ ] **CL-071** Deploy the demo (P1, M)
-- [ ] **CL-072** Automated tests (P1, M)
+- [x] **CL-072** Automated tests (P1, M)
 - [ ] **CL-073** README, requirements and screenshots (P0, S)
 - [ ] **CL-074** End-to-end demo script (P2, S)
 
@@ -145,6 +146,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 |---|---|---|
 | 2026-12-10 | Admin-created users receive an Admin-supplied temporary password and must change it at first sign-in | User-selected CL-050 account-provisioning policy; plaintext credentials are excluded from audit events |
 | 2026-12-10 | Docker Compose will use PostgreSQL plus separate API and Next.js containers | CL-070 deployment packaging uses a migration-before-start API command and the browser-reachable API URL as a build argument |
+| 2026-12-11 | Automated quality uses GitHub Actions for backend tests, migration checks, frontend lint and frontend build | CL-072 keeps the existing test suite and production build executable in CI without publishing a container or GitHub remote |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |
@@ -351,6 +353,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-064 is complete: the Admin-only, paginated, read-only audit API records sign-in success/failure, user creation/activation/deactivation, role changes, cost-setting changes, API-key creation/revocation, and batch scoring success/failure with actor, target, time, and source IP. Passwords and applicant features are excluded; the application exposes no audit-edit operation.
 - CL-062 is complete: Risk Managers and Analysts create, list, and revoke their own 32-byte-random API keys; Admins can list or revoke any key. Keys are stored as hashes, shown once, scoped to score/batch routes, and accepted only through `X-API-Key`. Added database-backed atomic per-IP, per-key, and per-endpoint fixed-window quotas (120/IP, 60/key, 30 score/key, 10 batch/key per minute) with HTTP 429 and `Retry-After`. Key creation/revocation is audited. Migration, lifecycle/scope/rate-limit tests, and the complete backend suite pass.
 - CL-050 is complete: Admin-only `/admin/users`, `/admin/api-keys`, and `/admin/audit-logs` screens provide account provisioning/search/role/status management, key oversight/revocation, and read-only event review. Admin-created accounts require a strong temporary password and forced change at first sign-in. Deactivation revokes refresh sessions and API keys; Administrators cannot demote or deactivate their own account. The frontend hides Admin navigation from non-Admins and uses authenticated, no-store requests. Frontend lint/build and all 61 backend tests (26 subtests) pass.
+- CL-072 is complete: GitHub Actions now runs Alembic upgrades/checks, all backend tests, frontend ESLint, and the Next.js production build on pushes and pull requests. Docker and hosting behavior remain separate CL-070/CL-071 concerns.
 
 ### Template for later weeks
 
