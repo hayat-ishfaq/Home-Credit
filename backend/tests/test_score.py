@@ -4,12 +4,12 @@ import math
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.db import Base
-from backend.app.db.models import User
+from backend.app.db.models import Application, BatchJob, Prediction, User
 from backend.app.db.session import get_session
 from backend.app.main import app
 from backend.app.security.auth import mint_access_token
@@ -124,6 +124,14 @@ class ScoreEndpointTests(unittest.TestCase):
         for reason in payload["reasons"]:
             self.assertIn(reason["effect"], {"increases_risk", "decreases_risk"})
             self.assertTrue(math.isfinite(reason["shap_value"]))
+        with self.session_factory() as session:
+            predictions = session.scalars(select(Prediction)).all()
+            applications = session.scalars(select(Application)).all()
+            self.assertEqual(len(predictions), 1)
+            self.assertEqual(predictions[0].source, "single")
+            self.assertEqual(predictions[0].scored_by_user_id, self.user_ids["analyst"])
+            self.assertEqual(len(applications), 1)
+            self.assertEqual(len(applications[0].applicant_hash), 64)
 
     def test_compare_returns_standard_and_thin_file_scores(self):
         try:
@@ -145,6 +153,17 @@ class ScoreEndpointTests(unittest.TestCase):
         for variant in ("standard", "thin_file"):
             self.assertGreaterEqual(payload[variant]["default_probability"], 0.0)
             self.assertLessEqual(payload[variant]["default_probability"], 1.0)
+        with self.session_factory() as session:
+            predictions = session.scalars(select(Prediction)).all()
+            applications = session.scalars(select(Application)).all()
+            self.assertEqual(
+                {prediction.variant for prediction in predictions},
+                {"standard", "thin_file"},
+            )
+            self.assertTrue(
+                all(prediction.source == "compare" for prediction in predictions)
+            )
+            self.assertEqual(len(applications), 1)
 
     def test_batch_scores_multiple_applicants(self):
         try:
@@ -152,10 +171,11 @@ class ScoreEndpointTests(unittest.TestCase):
         except FileNotFoundError:
             self.skipTest("Training CSV is unavailable.")
 
+        headers = self.authorization("analyst")
         response = self.client.post(
             "/score/batch",
             json={"variant": "thin_file", "applicants": [applicant, applicant]},
-            headers=self.authorization("analyst"),
+            headers=headers,
         )
 
         self.assertEqual(response.status_code, 200)
@@ -163,6 +183,21 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertEqual(len(results), 2)
         self.assertEqual([result["variant"] for result in results], ["thin_file", "thin_file"])
         self.assertTrue(all(result["reasons"] for result in results))
+        with self.session_factory() as session:
+            job = session.scalar(select(BatchJob))
+            predictions = session.scalars(select(Prediction)).all()
+            self.assertIsNotNone(job)
+            self.assertEqual(job.user_id, self.user_ids["analyst"])
+            self.assertEqual(job.total_count, 2)
+            self.assertEqual(job.success_count, 2)
+            self.assertEqual(len(predictions), 2)
+            self.assertTrue(
+                all(prediction.batch_job_id == job.id for prediction in predictions)
+            )
+
+        history = self.client.get(f"/batch/{job.id}", headers=headers)
+        self.assertEqual(history.status_code, 200)
+        self.assertEqual(len(history.json()["predictions"]), 2)
 
     def test_batch_rejects_empty_and_oversized_requests(self):
         headers = self.authorization("risk_manager")

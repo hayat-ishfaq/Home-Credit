@@ -164,11 +164,11 @@ alembic upgrade head
 
 The schema includes users, applications, predictions, batch jobs, versioned
 settings, model versions, hashed API keys and audit logs. Application records
-retain only an applicant hash, not the applicant feature values. The scoring
-endpoints are not yet wired to persist requests or results; that is tracked
-separately from CL-036. Authentication adds `refresh_sessions` (hashed tokens)
-and `login_throttles` (HMAC-hashed account/IP identifiers); passwords and raw
-refresh tokens are never stored.
+retain only an applicant hash, not the applicant feature values. Successful
+single, compare and batch scoring requests save prediction results, model
+versions and ownership metadata. Authentication adds `refresh_sessions`
+(hashed tokens) and `login_throttles` (HMAC-hashed account/IP identifiers);
+passwords and raw refresh tokens are never stored.
 
 ## Authentication and authorization
 
@@ -202,11 +202,22 @@ account.
 The current user role is loaded from the database for each authenticated
 request, so role changes apply immediately rather than waiting for token expiry.
 
-History endpoints and their analyst-owned-record checks are not implemented
-yet (CL-037); settings, model-information and fairness permissions apply when
-those endpoints are added. API-key client access is also not implemented
-(CL-062). Keep the API private until those remaining controls and deployment
-security are complete.
+## Prediction history
+
+`GET /predictions` provides paginated history with ID search and date, model
+variant, source and binary-outcome filters. `GET /predictions/{id}` returns a
+prediction and its reason codes. Analysts can access only their own records;
+Risk Managers can review all records; Admins are denied access to applicant
+history. Requests for another Analyst's prediction or batch return the same
+generic 404 response as a missing record. `GET /batch/{id}` applies the same
+owner check and returns the job summary and its recorded predictions.
+
+History records retain a SHA-256 applicant hash, not the submitted feature
+values. Risk-band filtering is deferred until CL-038 establishes the active
+cost-based band cut-offs; the API does not invent default band boundaries.
+Settings, model-information and fairness endpoints are still pending, as is
+API-key client access (CL-062). Keep the API private until the remaining
+controls and deployment security are complete.
 
 ## Model files
 

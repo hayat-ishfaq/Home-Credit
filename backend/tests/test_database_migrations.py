@@ -58,6 +58,25 @@ class DatabaseMigrationTests(unittest.TestCase):
                         column["name"] for column in inspector.get_columns("users")
                     }
                     self.assertIn("must_change_password", user_columns)
+                    prediction_columns = {
+                        column["name"]
+                        for column in inspector.get_columns("predictions")
+                    }
+                    self.assertTrue({"batch_job_id", "source"} <= prediction_columns)
+                    prediction_checks = {
+                        constraint["name"]
+                        for constraint in inspector.get_check_constraints("predictions")
+                    }
+                    self.assertIn("ck_predictions_source", prediction_checks)
+                    self.assertIn(
+                        "ck_predictions_source_batch_link",
+                        prediction_checks,
+                    )
+                    prediction_foreign_keys = {
+                        constraint["name"]
+                        for constraint in inspector.get_foreign_keys("predictions")
+                    }
+                    self.assertIn("fk_predictions_batch_job", prediction_foreign_keys)
                 finally:
                     engine.dispose()
 

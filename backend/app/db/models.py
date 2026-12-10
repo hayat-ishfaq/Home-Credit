@@ -155,6 +155,15 @@ class Prediction(Base):
             name="ck_predictions_variant",
         ),
         CheckConstraint(
+            "source IN ('single', 'compare', 'batch')",
+            name="ck_predictions_source",
+        ),
+        CheckConstraint(
+            "(source = 'batch' AND batch_job_id IS NOT NULL) OR "
+            "(source IN ('single', 'compare') AND batch_job_id IS NULL)",
+            name="ck_predictions_source_batch_link",
+        ),
+        CheckConstraint(
             "default_probability >= 0 AND default_probability <= 1",
             name="ck_predictions_probability_range",
         ),
@@ -165,6 +174,7 @@ class Prediction(Base):
         CheckConstraint("prediction IN (0, 1)", name="ck_predictions_binary_result"),
         Index("ix_predictions_created_at", "created_at"),
         Index("ix_predictions_user_created", "scored_by_user_id", "created_at"),
+        Index("ix_predictions_batch_job", "batch_job_id"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -177,10 +187,24 @@ class Prediction(Base):
         Uuid,
         ForeignKey("users.id", ondelete="SET NULL"),
     )
+    batch_job_id: Mapped[UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey(
+            "batch_jobs.id",
+            ondelete="SET NULL",
+            name="fk_predictions_batch_job",
+        ),
+    )
     model_version_id: Mapped[UUID] = mapped_column(
         Uuid,
         ForeignKey("model_versions.id", ondelete="RESTRICT"),
         nullable=False,
+    )
+    source: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="single",
+        server_default="single",
     )
     variant: Mapped[str] = mapped_column(String(32), nullable=False)
     default_probability: Mapped[float] = mapped_column(Float, nullable=False)

@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 40 of 72 items (56%)
+**Overall completion:** 41 of 72 items (57%)
 
 ---
 
@@ -24,17 +24,17 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
-| E3: Backend and API | 7 | 10 | 70% | In progress |
+| E3: Backend and API | 8 | 10 | 80% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 2 | 6 | 33% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **40** | **72** | **56%** | |
+| **Total** | **41** | **72** | **57%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
-2. Implement owner-scoped history (CL-037) and Risk Manager settings writes (CL-038) on top of the enforced CL-061 role policies.
+2. Implement the Risk Manager settings API (CL-038); its active cost-based band cut-offs will enable risk-band filtering in history.
 
 ## Checklists
 
@@ -95,7 +95,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-034** Thin-file mode and /score/compare (P0, S)
 - [x] **CL-035** Batch endpoint (P1, M)
 - [x] **CL-036** Database schema and migrations (P1, M)
-- [ ] **CL-037** History endpoints (P1, M)
+- [x] **CL-037** History endpoints (P1, M)
 - [ ] **CL-038** Settings endpoint for cost and threshold (P1, S)
 - [ ] **CL-039** Model information and fairness endpoints (P2, M)
 
@@ -327,7 +327,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-027 is complete: the user-approved 14 form fields were retained exactly, with `DAYS_BIRTH` and `CODE_GENDER` optional. A separate standard candidate uses all 14 fields; its thin-file companion uses 13 and excludes only `EXT_SOURCE_1`. Each variant selected among three XGBoost depths using 3-fold CV on the saved training partition, then received training-only sigmoid calibration and one holdout evaluation. On the 61,503-row holdout, compact standard ROC-AUC/average precision were 0.69099/0.17515 and compact thin-file 0.67650/0.16249; corresponding full-input results were 0.75892/0.25122 (120 inputs) and 0.70352/0.18401 (117 inputs). At threshold 0.5, compact recall was 0.00987 and 0.00282, respectively, versus 0.05579 and 0.01309 for the full-input variants. These single-split results are exploratory and show a substantial performance reduction; they are not independent generalization evidence. Candidate artifacts are isolated in `models/app_input/v1/`, with aggregate reports in `reports/app_input_model/v1/`. Checksums, reload via the backend `ModelLoader`, null age/gender scoring, and provenance passed. The current API models were not replaced; CL-026 did not audit these compact candidates, so they are not ready for deployment.
 
 - CL-060 is complete: added `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` and `GET /auth/me`. Passwords use Argon2id, and new passwords must be at least 10 characters and pass zxcvbn's strength threshold. Access tokens are HS256-signed, expire after 15 minutes and use `AUTH_JWT_SECRET`; opaque refresh tokens expire after 30 days, are stored as hashes, rotate on refresh and are revoked on logout or password change. The refresh cookie is HttpOnly, SameSite=Strict and Secure by default. Hashed account/IP identifiers in `login_throttles` enforce five failures per 15-minute window followed by a 15-minute lockout; login failures share a generic response. Added an environment-driven administrator bootstrap that requires a password change on first use and does not provide public registration. Migration `ee6d9f69fb1a` adds refresh sessions, login throttles and the forced-password-change flag. Eight auth tests cover login, account/IP lockouts, password policy, forced change, refresh rotation/revocation, missing-secret failure and admin bootstrap. At CL-060 completion scoring was unprotected; CL-061 now secures those routes as recorded below.
-- CL-061 is complete for the currently implemented routes. Scoring, comparison and batch routes allow Risk Managers and Analysts and deny Admins; authenticated routes require a live account with the current database role, and forced-password-change accounts cannot use normal protected functionality. Health and authentication-session endpoints declare explicit public policies; interactive API documentation requires authentication. Startup validation rejects any API route without exactly one policy. Tests cover each scoring role, denied Admin and anonymous access, forced password change, immediate role-change enforcement, protected documentation and deny-by-default validation. Owner-scoped history permissions remain to be enforced when CL-037 adds history routes; settings, model/fairness views and API-client access are not implemented yet.
+- CL-061 is complete for the currently implemented routes. Scoring, comparison and batch routes allow Risk Managers and Analysts and deny Admins; authenticated routes require a live account with the current database role, and forced-password-change accounts cannot use normal protected functionality. Health and authentication-session endpoints declare explicit public policies; interactive API documentation requires authentication. Startup validation rejects any API route without exactly one policy. Tests cover each scoring role, denied Admin and anonymous access, forced password change, immediate role-change enforcement, protected documentation and deny-by-default validation.
+- CL-037 is complete for the current API data model. Successful single, compare and batch scoring requests now persist prediction results, model versions, source, timestamps and owner IDs; applicant features are represented only by their SHA-256 hash. `GET /predictions` supports ID search, date, model variant, source and binary-outcome filters with bounded pagination; prediction details include reason codes. Analysts see only their own predictions and batch jobs, Risk Managers can see all, Admins are denied, and foreign object IDs return a generic 404. Migration `ea1dcab862fa` adds prediction source and batch-job linkage. Risk-band filtering remains deferred until CL-038 defines active cost-based cut-offs; no arbitrary band boundary was introduced.
 
 ### Template for later weeks
 

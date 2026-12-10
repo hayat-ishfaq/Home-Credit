@@ -1,18 +1,17 @@
 """CreditLens FastAPI application."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
+from sqlalchemy.orm import Session
 
-from .services.model_loader import ModelLoader
+from .db.models import BatchJob, ModelVersion, User
+from .db.session import get_session
 from .routers.auth import router as auth_router
-from .security.authorization import (
-    public_endpoint,
-    require_roles,
-    validate_route_permissions,
-)
+from .routers.history import router as history_router
 from .schemas.score import (
     BatchScoreRequest,
     BatchScoreResponse,
@@ -21,6 +20,14 @@ from .schemas.score import (
     ScoreRequest,
     ScoreResponse,
 )
+from .security.auth import get_current_user
+from .security.authorization import (
+    public_endpoint,
+    require_roles,
+    validate_route_permissions,
+)
+from .services.history import record_predictions
+from .services.model_loader import ModelLoader
 from .services.scoring import ScoringService
 
 app = FastAPI(
@@ -36,6 +43,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
 app.include_router(auth_router)
+app.include_router(history_router)
 
 
 @app.get(
@@ -91,10 +99,24 @@ def health() -> dict[str, str]:
     description="Accepts an applicant's data and returns a credit risk score.",
     dependencies=[require_roles("risk_manager", "analyst")],
 )
-def score(request: ScoreRequest) -> ScoreResponse:
+def score(
+    request: ScoreRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> ScoreResponse:
     """Return an aggregate calibrated default probability for one applicant."""
     try:
-        return scoring_service.score(request)
+        result = scoring_service.score(request)
+        record_predictions(
+            session,
+            user,
+            model_loader.metadata,
+            request.applicant,
+            [result],
+            "single",
+        )
+        session.commit()
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -106,10 +128,24 @@ def score(request: ScoreRequest) -> ScoreResponse:
     summary="Compare standard and thin-file scores",
     dependencies=[require_roles("risk_manager", "analyst")],
 )
-def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
+def score_compare(
+    request: ScoreCompareRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> ScoreCompareResponse:
     """Return scores from both model variants for the same applicant."""
     try:
-        return scoring_service.compare(request.applicant)
+        result = scoring_service.compare(request.applicant)
+        record_predictions(
+            session,
+            user,
+            model_loader.metadata,
+            request.applicant,
+            [result.standard, result.thin_file],
+            "compare",
+        )
+        session.commit()
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -121,10 +157,39 @@ def score_compare(request: ScoreCompareRequest) -> ScoreCompareResponse:
     summary="Score a batch of applicants",
     dependencies=[require_roles("risk_manager", "analyst")],
 )
-def score_batch(request: BatchScoreRequest) -> BatchScoreResponse:
+def score_batch(
+    request: BatchScoreRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> BatchScoreResponse:
     """Score one to 100 applicants with the requested model variant."""
     try:
-        return scoring_service.score_batch(request)
+        result = scoring_service.score_batch(request)
+        now = datetime.now(timezone.utc)
+        batch_job = BatchJob(
+            user_id=user.id,
+            status="completed",
+            total_count=len(result.results),
+            success_count=len(result.results),
+            failure_count=0,
+            completed_at=now,
+        )
+        session.add(batch_job)
+        session.flush()
+        model_versions: dict[str, ModelVersion] = {}
+        for applicant, prediction in zip(request.applicants, result.results):
+            record_predictions(
+                session,
+                user,
+                model_loader.metadata,
+                applicant,
+                [prediction],
+                "batch",
+                batch_job_id=batch_job.id,
+                model_versions=model_versions,
+            )
+        session.commit()
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
