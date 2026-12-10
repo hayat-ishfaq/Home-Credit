@@ -151,6 +151,26 @@ thin-file result excludes the three `EXT_SOURCE` features.
 variant. A request with any invalid applicant fails as a whole; partial results
 are not returned.
 
+## Frontend
+
+The Next.js App Router application is in `frontend/`. From the project root,
+install its pinned npm dependencies and start the development server:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` when the backend is not
+running at `http://localhost:8000`. The current frontend foundation includes
+the responsive workspace shell, design tokens and a starter dashboard; the
+scoring and other feature screens are being added in subsequent tickets.
+`src/lib/api-client.ts` accepts an access token from its caller, disables
+response caching, and exposes consistent errors for 401, 403, 422, 429 and
+server failures. It does not persist access tokens; callers are responsible
+for handling session expiry and redirecting to sign-in.
+
 ## Database
 
 The database schema supports SQLite for local development and PostgreSQL for
