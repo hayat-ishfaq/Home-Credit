@@ -12,15 +12,17 @@ from uuid import UUID
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from zxcvbn import zxcvbn
 
-from backend.app.db.models import LoginThrottle, RefreshSession, User
+from backend.app.db.models import ApiKey, LoginThrottle, RefreshSession, User
 from backend.app.db.session import get_session
+from backend.app.security.api_keys import VALID_API_KEY_SCOPES, hash_api_key
+from backend.app.services.rate_limit import consume_api_key_limits, consume_ip_limit
 
 ACCESS_TOKEN_MINUTES = 15
 REFRESH_TOKEN_DAYS = 30
@@ -223,9 +225,85 @@ def _clear_failures(
 
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_BEARER),
     session: Session = Depends(get_session),
 ) -> User:
+    now = _now_utc()
+    retry_after = consume_ip_limit(
+        session,
+        request.client.host if request.client else None,
+        now=now,
+    )
+    session.commit()
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    presented_key = request.headers.get("X-API-Key")
+    if presented_key is not None:
+        if (
+            request.headers.get("Authorization") is not None
+            or not presented_key
+            or len(presented_key) > 128
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired API key.",
+                headers={"WWW-Authenticate": "APIKey"},
+            )
+        api_key = session.scalar(
+            select(ApiKey).where(ApiKey.key_hash == hash_api_key(presented_key))
+        )
+        if api_key is None or api_key.revoked_at is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired API key.",
+                headers={"WWW-Authenticate": "APIKey"},
+            )
+        user = session.get(User, api_key.user_id)
+        if (
+            user is None
+            or not user.is_active
+            or not isinstance(api_key.scopes, list)
+            or not api_key.scopes
+            or any(
+                not isinstance(scope, str) or scope not in VALID_API_KEY_SCOPES
+                for scope in api_key.scopes
+            )
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired API key.",
+                headers={"WWW-Authenticate": "APIKey"},
+            )
+
+        endpoint = {
+            "/score": "score",
+            "/score/compare": "score",
+            "/score/batch": "batch",
+        }.get(request.url.path)
+        key_retry_after = consume_api_key_limits(
+            session,
+            str(api_key.id),
+            endpoint,
+            now=now,
+        )
+        api_key.last_used_at = now
+        session.commit()
+        if key_retry_after is not None:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Rate limit exceeded.",
+                headers={"Retry-After": str(key_retry_after)},
+            )
+        request.state.api_key_id = str(api_key.id)
+        request.state.api_key_scopes = frozenset(api_key.scopes)
+        return user
+
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

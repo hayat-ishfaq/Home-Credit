@@ -244,15 +244,32 @@ account.
 The current user role is loaded from the database for each authenticated
 request, so role changes apply immediately rather than waiting for token expiry.
 
+## API keys and rate limits
+
+Risk Managers and Analysts can create, list and revoke their own API keys.
+Admins can list or revoke any key. Keys are generated with 32 bytes of entropy,
+shown only in the creation response, returned with `Cache-Control: no-store`,
+and stored only as SHA-256 hashes. Use the `X-API-Key` request header; keys in
+URLs are not accepted. The `score` scope permits `/score` and
+`/score/compare`; the `batch` scope permits `/score/batch` and
+`/score/schema`. API keys cannot use key-management or other protected routes.
+
+Authenticated API requests are limited to 120 per source IP per minute. API
+keys are additionally limited to 60 requests per minute, 30 per minute for
+scoring and comparison, and 10 per minute for batch scoring. Limits use
+database-backed atomic fixed-window counters shared across SQLite/PostgreSQL
+workers and return HTTP 429 with `Retry-After`. Login failures retain their
+separate account/IP lockout policy.
+
 ## Audit logs
 
 `GET /admin/audit-logs` is a read-only, Admin-only endpoint with pagination and
 optional user/action filters. The current backend records successful and failed
-sign-ins, cost-setting changes, and successful or failed batch scoring. Entries
-include the actor ID when known, action, target, source IP and non-applicant
-event details; login email addresses and applicant feature values are not
-stored in audit details. User/role administration and API-key actions are not
-implemented yet, so their corresponding audit events remain future work.
+sign-ins, cost-setting changes, API-key creation/revocation, and successful or
+failed batch scoring. Entries include the actor ID when known, action, target,
+source IP and non-applicant event details; login email addresses and applicant
+feature values are not stored in audit details. User/role administration is
+not implemented yet, so those audit events remain future work.
 
 ## Prediction history
 

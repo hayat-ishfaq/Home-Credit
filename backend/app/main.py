@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from .db.models import BatchJob, ModelVersion, User
 from .db.session import get_session
+from .routers.api_keys import router as api_keys_router
 from .routers.audit import router as audit_router
 from .routers.auth import router as auth_router
 from .routers.history import router as history_router
@@ -64,7 +65,7 @@ app.add_middleware(
     allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT"],
-    allow_headers=["Accept", "Authorization", "Content-Type"],
+    allow_headers=["Accept", "Authorization", "Content-Type", "X-API-Key"],
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -72,6 +73,7 @@ model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
 app.state.model_loader = model_loader
 app.include_router(audit_router)
+app.include_router(api_keys_router)
 app.include_router(auth_router)
 app.include_router(history_router)
 app.include_router(model_info_router)
@@ -126,7 +128,13 @@ def health() -> dict[str, str]:
 @app.get(
     "/score/schema",
     response_model=ScoreInputSchemaResponse,
-    dependencies=[require_roles("risk_manager", "analyst")],
+    dependencies=[
+        require_roles(
+            "risk_manager",
+            "analyst",
+            api_key_scope="batch",
+        )
+    ],
 )
 def score_input_schema(
     request: Request,
@@ -212,7 +220,7 @@ def score_input_schema(
     name="score",
     summary="Score an applicant's credit risk",
     description="Accepts an applicant's data and returns a credit risk score.",
-    dependencies=[require_roles("risk_manager", "analyst")],
+    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
 )
 def score(
     request: ScoreRequest,
@@ -242,7 +250,7 @@ def score(
     response_model=ScoreCompareResponse,
     name="score_compare",
     summary="Compare standard and thin-file scores",
-    dependencies=[require_roles("risk_manager", "analyst")],
+    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
 )
 def score_compare(
     request: ScoreCompareRequest,
@@ -272,7 +280,7 @@ def score_compare(
     response_model=BatchScoreResponse,
     name="score_batch",
     summary="Score a batch of applicants",
-    dependencies=[require_roles("risk_manager", "analyst")],
+    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="batch")],
 )
 def score_batch(
     payload: BatchScoreRequest,

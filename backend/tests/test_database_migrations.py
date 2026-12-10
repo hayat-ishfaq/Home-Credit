@@ -25,6 +25,7 @@ class DatabaseMigrationTests(unittest.TestCase):
             "login_throttles",
             "model_versions",
             "predictions",
+            "rate_limit_counters",
             "refresh_sessions",
             "settings",
             "users",

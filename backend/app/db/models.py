@@ -296,6 +296,29 @@ class ApiKey(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class RateLimitCounter(Base):
+    __tablename__ = "rate_limit_counters"
+    __table_args__ = (
+        CheckConstraint(
+            "scope IN ('ip', 'api_key', 'api_key_score', 'api_key_batch')",
+            name="ck_rate_limit_counters_scope",
+        ),
+        CheckConstraint(
+            "request_count >= 0",
+            name="ck_rate_limit_counters_count_nonnegative",
+        ),
+        Index("ix_rate_limit_counters_window", "window_start"),
+    )
+
+    scope: Mapped[str] = mapped_column(String(32), primary_key=True)
+    identifier_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    request_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     __table_args__ = (
