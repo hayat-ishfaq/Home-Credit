@@ -12,7 +12,10 @@ platform that presents calibrated risk estimates and plain-language reasons.
 Planning documents are in `docs/`. Dataset intake, application-table EDA,
 leakage-safe model comparison, holdout evaluation, and standard/thin-file model
 artifacts, calibration, threshold analysis, SHAP stability analysis, and the
-gender/age fairness audit are complete. The backend API core is in place; see
+gender/age fairness audit are complete. CL-027's compact form-model candidates
+are evaluated but not integrated; their holdout metrics are lower than the
+full-input models, and they need a separate fairness audit before deployment.
+The backend API core is in place; see
 [docs/Progress.md](docs/Progress.md) for remaining work.
 
 ## Data
@@ -56,6 +59,7 @@ python -m src.ml.model_artifacts
 python -m src.ml.thin_file
 python -m src.ml.calibration
 python -m src.ml.threshold_analysis
+python -m src.ml.app_input_model
 python -m unittest discover -s tests -v
 python -m unittest backend.tests.test_health -v
 python -m uvicorn backend.app.main:app --reload
@@ -106,6 +110,20 @@ group table but are excluded from gap summaries. The saved holdout is used only
 for this final group evaluation, and `application_test.csv` is not used.
 Results are under `reports/fairness/v1/`; the comparison is descriptive and
 does not establish legal compliance or causal fairness.
+`src.ml.app_input_model` trains and calibrates separate compact XGBoost
+candidates for the approved applicant form: 14 inputs for standard mode and 13
+for thin-file mode, which excludes only `EXT_SOURCE_1`. Hyperparameters are
+selected by training-only 3-fold CV; sigmoid calibration also uses training
+rows only, and the saved holdout is reserved for final evaluation. It does not
+use `application_test.csv` or save applicant-level predictions. Age and gender
+are optional form inputs. CL-026's fairness results apply to the existing
+full-input models, not these compact candidates; audit them before deployment.
+On the saved holdout, compact standard ROC-AUC/average precision were
+0.69099/0.17515, versus 0.75892/0.25122 for the 120-input baseline; compact
+thin-file scores were 0.67650/0.16249, versus 0.70352/0.18401 for the
+117-input baseline. These single-split results are exploratory, not independent
+generalization evidence. The candidates are stored separately and are not
+wired into the current API.
 `src.ml.model_evaluation` fits logistic regression and XGBoost on training
 rows and saves aggregate holdout metrics and confusion matrices.
 `src.ml.model_artifacts` saves the standard XGBoost pipeline with metadata
@@ -155,7 +173,11 @@ separately from CL-036.
 Only project-built model artifacts should be loaded. Never use a model file
 from an untrusted source. Model files, shared metadata and checksums are saved
 under `models/v1/`; the active pipelines are calibrated by the CL-017 script.
-The evaluation summaries are in `reports/model_selection/v1/`.
+The evaluation summaries are in `reports/model_selection/v1/`. CL-027
+candidate artifacts are separate under `models/app_input/v1/`, with aggregate
+evaluation and provenance reports under `reports/app_input_model/v1/`. They
+must not be treated as active API models until separately integrated and
+fairness-audited.
 
 ## Research using the Home Credit dataset
 

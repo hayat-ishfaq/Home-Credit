@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 37 of 72 items (51%)
+**Overall completion:** 38 of 72 items (53%)
 
 ---
 
@@ -23,17 +23,17 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 6 | 8 | 75% | In progress |
+| E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **37** | **72** | **51%** | |
+| **Total** | **38** | **72** | **53%** | |
 
 ## Next actions
 
-1. CL-027: select app inputs using CL-025 SHAP results and CL-026 fairness results; retain the recorded sensitive-attribute decision.
+1. CL-023: complete the feature-set and external-score ablation using `application_train.csv`; supplementary tables remain outside the agreed data scope (CL-005).
 
 ## Checklists
 
@@ -83,7 +83,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-024** Significance tests (P1, M)
 - [x] **CL-025** SHAP global, dependence and stability analysis (P1, L)
 - [x] **CL-026** Fairness audit (P1, M)
-- [ ] **CL-027** Select the 10 to 15 app inputs (P0, S)
+- [x] **CL-027** Select the 10 to 15 app inputs (P0, S)
 
 ### E3: Backend and API
 
@@ -151,6 +151,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-07 | Next.js selected; hosting, deadlines and paper format remain undecided | User decisions |
 | 2026-12-07 | Defer CL-027 until after P1 work, including its CL-025 dependency | User selected this sequencing to honor the P0-before-P1 rule |
 | 2026-12-07 | Local CL-001 scaffold created; GitHub publishing paused | User has not created a remote and asked to pause publishing |
+| 2026-12-10 | The applicant form uses 14 selected fields; age and gender are optional | User-selected fields; evaluate separate standard (14-field) and thin-file (13-field) model candidates before API integration |
 
 ## Open questions
 
@@ -319,6 +320,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-024 is complete: XGBoost was compared with the other four CL-020 models on the same six folds using the Nadeau-Bengio corrected resampled t-test for primary PR-AUC, with Holm-Bonferroni correction across four comparisons. XGBoost's mean PR-AUC differences were +0.00102 vs CatBoost (adjusted p=0.157; not significant), +0.00203 vs LightGBM (adjusted p=0.021), +0.01415 vs logistic regression (adjusted p<0.001), and +0.02378 vs random forest (adjusted p<0.001). Corrected 95% intervals and paired fold differences are under `reports/significance/v1/`. Six-fold inference is approximate and has limited power; because XGBoost was selected on these same folds, comparisons are exploratory and do not correct for model-selection bias. Other metrics are descriptive only.
 - CL-025 is complete: selected XGBoost was refit on three folds for each of seeds 42, 43 and 44, using only the saved 246,008-row training partition. Tree SHAP was calculated on up to 1,000 validation rows per run, with encoded and engineered attributions grouped to the original input fields. Across 120 inputs, mean pairwise Spearman rank correlation was 0.901 (minimum 0.870) across 36 run pairs. `ORGANIZATION_TYPE`, `EXT_SOURCE_3`, `EXT_SOURCE_2`, `OCCUPATION_TYPE` and `AMT_GOODS_PRICE` were the top five by mean absolute SHAP; `DAYS_BIRTH` and `CODE_GENDER` ranked 14th and 15th by that global importance ordering, respectively, and remain subject to the recorded sensitive-attribute decision. Validation-fold permutation importance for each run's SHAP top 20 showed the strongest mean PR-AUC drops for `EXT_SOURCE_3` (0.0628), `EXT_SOURCE_2` (0.0420) and `AMT_GOODS_PRICE` (0.0269). Global/dependence plots, rank tables and permutation comparisons are under `reports/explanations/v1/`. The holdout and `application_test.csv` were not used; permutation is limited to per-run SHAP leaders and importance is associational, not causal.
 - CL-026 is complete: the checksum-verified CL-017 calibrated standard model was compared with a same-parameter XGBoost model refit with gender dropped and age masked, using training-only sigmoid calibration for both. At the fixed 0.5 threshold on the 61,503-row holdout, gender max-minus-min approval/TPR/FPR gaps were 0.75/2.57/0.40 percentage points with sensitive inputs and 0.45/1.21/0.21 points without. Across the EDA's six age bands, the corresponding gaps were 2.13/7.80/1.61 points with sensitive inputs and 3.43/12.14/2.27 points without. Removing the sensitive inputs reduced the gender gaps but increased the age gaps, consistent with possible proxy effects; the result is descriptive, not causal or a legal-compliance conclusion. The 65+ group had 59 actual defaults and zero flagged at this threshold in either model. Gender `XNA` (n=2) remains in group-level output but is excluded from gap summaries by the predeclared 100-applicant minimum. Tables, metadata and the gap plot are under `reports/fairness/v1/`.
+
+- CL-027 is complete: the user-approved 14 form fields were retained exactly, with `DAYS_BIRTH` and `CODE_GENDER` optional. A separate standard candidate uses all 14 fields; its thin-file companion uses 13 and excludes only `EXT_SOURCE_1`. Each variant selected among three XGBoost depths using 3-fold CV on the saved training partition, then received training-only sigmoid calibration and one holdout evaluation. On the 61,503-row holdout, compact standard ROC-AUC/average precision were 0.69099/0.17515 and compact thin-file 0.67650/0.16249; corresponding full-input results were 0.75892/0.25122 (120 inputs) and 0.70352/0.18401 (117 inputs). At threshold 0.5, compact recall was 0.00987 and 0.00282, respectively, versus 0.05579 and 0.01309 for the full-input variants. These single-split results are exploratory and show a substantial performance reduction; they are not independent generalization evidence. Candidate artifacts are isolated in `models/app_input/v1/`, with aggregate reports in `reports/app_input_model/v1/`. Checksums, reload via the backend `ModelLoader`, null age/gender scoring, and provenance passed. The current API models were not replaced; CL-026 did not audit these compact candidates, so they are not ready for deployment.
 
 ### Template for later weeks
 

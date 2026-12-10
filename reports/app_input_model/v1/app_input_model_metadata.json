@@ -1,0 +1,134 @@
+{
+  "created_at_utc": "2026-12-10T12:22:58.955772+00:00",
+  "source_file": "application_train.csv",
+  "source_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "split_indices_sha256": "24e02dacd3bdc8550244415d834df2457e619c18678e6324c95097a3539eda6b",
+  "training_rows": 246008,
+  "holdout_rows": 61503,
+  "holdout_used_for_model_selection": false,
+  "application_test_used": false,
+  "cv_strategy": "StratifiedKFold",
+  "cv_splits": 3,
+  "random_seed": 42,
+  "selection_metric": "average_precision",
+  "candidate_depths": [
+    3,
+    5,
+    7
+  ],
+  "selected_features": [
+    "AMT_CREDIT",
+    "AMT_GOODS_PRICE",
+    "AMT_INCOME_TOTAL",
+    "DAYS_EMPLOYED",
+    "NAME_EDUCATION_TYPE",
+    "OCCUPATION_TYPE",
+    "ORGANIZATION_TYPE",
+    "NAME_HOUSING_TYPE",
+    "EXT_SOURCE_1",
+    "DAYS_BIRTH",
+    "CODE_GENDER",
+    "FLAG_OWN_CAR",
+    "NAME_FAMILY_STATUS",
+    "DAYS_ID_PUBLISH"
+  ],
+  "variant_features": {
+    "standard": [
+      "AMT_CREDIT",
+      "AMT_GOODS_PRICE",
+      "AMT_INCOME_TOTAL",
+      "DAYS_EMPLOYED",
+      "NAME_EDUCATION_TYPE",
+      "OCCUPATION_TYPE",
+      "ORGANIZATION_TYPE",
+      "NAME_HOUSING_TYPE",
+      "EXT_SOURCE_1",
+      "DAYS_BIRTH",
+      "CODE_GENDER",
+      "FLAG_OWN_CAR",
+      "NAME_FAMILY_STATUS",
+      "DAYS_ID_PUBLISH"
+    ],
+    "thin_file": [
+      "AMT_CREDIT",
+      "AMT_GOODS_PRICE",
+      "AMT_INCOME_TOTAL",
+      "DAYS_EMPLOYED",
+      "NAME_EDUCATION_TYPE",
+      "OCCUPATION_TYPE",
+      "ORGANIZATION_TYPE",
+      "NAME_HOUSING_TYPE",
+      "DAYS_BIRTH",
+      "CODE_GENDER",
+      "FLAG_OWN_CAR",
+      "NAME_FAMILY_STATUS",
+      "DAYS_ID_PUBLISH"
+    ]
+  },
+  "variants": {
+    "standard": {
+      "selected_parameters": {
+        "classifier__max_depth": 5
+      },
+      "selected_cv_mean_average_precision": 0.16852076198002383,
+      "holdout_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9187356714306619,
+        "precision": 0.37404580152671757,
+        "recall": 0.00986908358509567,
+        "f1": 0.019230769230769232,
+        "roc_auc": 0.6909926010425592,
+        "pr_auc_average_precision": 0.17515194220117167,
+        "brier_score": 0.07132983692960898,
+        "ks_statistic": 0.28137531541762306,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56456,
+            82
+          ],
+          [
+            4916,
+            49
+          ]
+        ]
+      }
+    },
+    "thin_file": {
+      "selected_parameters": {
+        "classifier__max_depth": 5
+      },
+      "selected_cv_mean_average_precision": 0.15577057766041053,
+      "holdout_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9189145244947401,
+        "precision": 0.28,
+        "recall": 0.0028197381671701913,
+        "f1": 0.0055832502492522435,
+        "roc_auc": 0.6764970449875578,
+        "pr_auc_average_precision": 0.16248868581367473,
+        "brier_score": 0.07178405638060942,
+        "ks_statistic": 0.2579933139105223,
+        "confusion_matrix_labels": [
+          0,
+          1
+        ],
+        "confusion_matrix": [
+          [
+            56502,
+            36
+          ],
+          [
+            4951,
+            14
+          ]
+        ]
+      }
+    }
+  },
+  "scikit_learn_version": "1.7.2",
+  "xgboost_version": "3.4.1"
+}
