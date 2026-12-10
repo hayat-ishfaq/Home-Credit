@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E3 API core complete; research experiments pending
-**Overall completion:** 30 of 72 items (42%)
+**Overall completion:** 31 of 72 items (43%)
 
 ---
 
@@ -24,18 +24,17 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E0: Setup and Data | 3 | 5 | 60% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 0 | 8 | 0% | Not started |
-| E3: Backend and API | 6 | 10 | 60% | In progress |
+| E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
 | E5: Security and Access | 0 | 6 | 0% | Not started |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **30** | **72** | **42%** | |
+| **Total** | **31** | **72** | **43%** | |
 
 ## Next actions
 
 1. CL-020: plan the application-table research benchmark.
 2. CL-027: select app inputs after its documented research dependency is met.
-3. CL-036: define database schema and migrations.
 
 ## Checklists
 
@@ -95,7 +94,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-033** Reason codes from SHAP (P0, M)
 - [x] **CL-034** Thin-file mode and /score/compare (P0, S)
 - [x] **CL-035** Batch endpoint (P1, M)
-- [ ] **CL-036** Database schema and migrations (P1, M)
+- [x] **CL-036** Database schema and migrations (P1, M)
 - [ ] **CL-037** History endpoints (P1, M)
 - [ ] **CL-038** Settings endpoint for cost and threshold (P1, S)
 - [ ] **CL-039** Model information and fairness endpoints (P2, M)
@@ -314,6 +313,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - Cost profiles are illustrative assumptions, not real applicant-review or default-loss costs.
 - The project scope is limited to `application_train.csv` and `application_test.csv`; supplementary tables are excluded.
 - The existing `backend/` service supplies `/health`, checksum-verified model loading, and the schema-validated `/score` endpoint (CL-030 through CL-032).
+- CL-036 is complete: SQLAlchemy models and an Alembic initial migration define all eight database tables. SQLite migration upgrade/downgrade and schema parity pass locally; PostgreSQL is supported by the configured URL but was not tested against a running server. Application records store a hash field only, and the scoring API is not yet wired to persist data.
 
 ### Template for later weeks
 

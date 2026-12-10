@@ -14,6 +14,9 @@ data/
 .env
 .env.*
 !.env.example
+*.db
+*.sqlite
+*.sqlite3
 
 # Jupyter
 .ipynb_checkpoints/

@@ -87,6 +87,23 @@ thin-file result excludes the three `EXT_SOURCE` features.
 variant. A request with any invalid applicant fails as a whole; partial results
 are not returned.
 
+## Database
+
+The database schema supports SQLite for local development and PostgreSQL for
+production. SQLite is the default (`sqlite:///./creditlens.db`); set
+`DATABASE_URL` to use another database. Apply schema migrations from the
+project root with:
+
+```powershell
+alembic upgrade head
+```
+
+The schema includes users, applications, predictions, batch jobs, versioned
+settings, model versions, hashed API keys and audit logs. Application records
+retain only an applicant hash, not the applicant feature values. The scoring
+endpoints are not yet wired to persist requests or results; that is tracked
+separately from CL-036.
+
 ## Model files
 
 Only project-built model artifacts should be loaded. Never use a model file
