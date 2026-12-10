@@ -166,7 +166,33 @@ The schema includes users, applications, predictions, batch jobs, versioned
 settings, model versions, hashed API keys and audit logs. Application records
 retain only an applicant hash, not the applicant feature values. The scoring
 endpoints are not yet wired to persist requests or results; that is tracked
-separately from CL-036.
+separately from CL-036. Authentication adds `refresh_sessions` (hashed tokens)
+and `login_throttles` (HMAC-hashed account/IP identifiers); passwords and raw
+refresh tokens are never stored.
+
+## Authentication
+
+The CL-060 authentication API provides `POST /auth/login`, `POST /auth/refresh`,
+`POST /auth/logout`, `POST /auth/change-password` and `GET /auth/me`. Passwords
+are hashed with Argon2id; password creation/change rejects weak or common
+passwords. Access tokens are HS256-signed and expire after 15 minutes. Refresh
+tokens are random, stored only as hashes, rotated on refresh and revoked on
+logout or password change. The HttpOnly refresh cookie uses `SameSite=Strict`
+and `Secure` by default.
+
+Set `AUTH_JWT_SECRET` to a high-entropy secret of at least 32 characters using
+the deployment's secret manager. `AUTH_COOKIE_SECURE=false` is only for local
+HTTP development; keep it enabled over HTTPS. Failed logins are limited to
+five per account and source IP in a 15-minute window, followed by a 15-minute
+lockout. There is no public registration. Bootstrap the initial administrator
+after applying migrations by securely setting `ADMIN_EMAIL` and
+`ADMIN_INITIAL_PASSWORD`, then running
+`python -m backend.app.security.bootstrap_admin`. The initial password must be
+changed after login.
+
+The existing scoring endpoints are not yet protected by authentication and
+role checks; that work remains in CL-061. Do not expose this API publicly until
+that access-control work is complete.
 
 ## Model files
 

@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from pathlib import Path
 
 from .services.model_loader import ModelLoader
+from .routers.auth import router as auth_router
 from .schemas.score import (
     BatchScoreRequest,
     BatchScoreResponse,
@@ -23,6 +24,7 @@ app = FastAPI(
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 model_loader = ModelLoader(PROJECT_ROOT / "models" / "v1")
 scoring_service = ScoringService(model_loader)
+app.include_router(auth_router)
 
 
 @app.on_event("startup")

@@ -1,7 +1,18 @@
 """Database models and shared metadata."""
 
 from .base import Base
-from .models import ApiKey, Application, AuditLog, BatchJob, ModelVersion, Prediction, Setting, User
+from .models import (
+    ApiKey,
+    Application,
+    AuditLog,
+    BatchJob,
+    LoginThrottle,
+    ModelVersion,
+    Prediction,
+    RefreshSession,
+    Setting,
+    User,
+)
 
 __all__ = [
     "ApiKey",
@@ -9,8 +20,10 @@ __all__ = [
     "AuditLog",
     "BatchJob",
     "Base",
+    "LoginThrottle",
     "ModelVersion",
     "Prediction",
+    "RefreshSession",
     "Setting",
     "User",
 ]

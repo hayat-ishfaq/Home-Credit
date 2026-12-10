@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API core complete
-**Overall completion:** 38 of 72 items (53%)
+**Overall completion:** 39 of 72 items (54%)
 
 ---
 
@@ -26,14 +26,15 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 7 | 10 | 70% | In progress |
 | E4: Frontend | 0 | 11 | 0% | Not started |
-| E5: Security and Access | 0 | 6 | 0% | Not started |
+| E5: Security and Access | 1 | 6 | 17% | In progress |
 | E6: DevOps and Quality | 0 | 5 | 0% | Not started |
 | E7: Research Paper | 0 | 4 | 0% | Not started |
-| **Total** | **38** | **72** | **53%** | |
+| **Total** | **39** | **72** | **54%** | |
 
 ## Next actions
 
-1. CL-023: complete the feature-set and external-score ablation using `application_train.csv`; supplementary tables remain outside the agreed data scope (CL-005).
+1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
+2. Complete CL-061 role-based access control before implementing owner-scoped history (CL-037) and Risk Manager settings writes (CL-038).
 
 ## Checklists
 
@@ -60,7 +61,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-002** Download Kaggle data and write the data dictionary (P0, S)
 - [x] **CL-003** Exploratory data analysis notebook (P0, M)
 - [x] **CL-004** Validate the dataset through research papers (P0, S)
-- [ ] **CL-005** Aggregate supplementary tables to applicant level (P1, L) — out of scope; use only the two application CSVs
+- [ ] **CL-005** Aggregate supplementary tables to applicant level (P1, L) — blocked/out of scope; requires `bureau.csv`, `bureau_balance.csv`, `previous_application.csv`, `POS_CASH_balance.csv`, `credit_card_balance.csv` and `installments_payments.csv`
 
 ### E1: Modeling (Lab Core)
 
@@ -79,7 +80,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
 - [x] **CL-021** Replicate the base paper setup (P1, M)
 - [x] **CL-022** Imbalance handling comparison (P2, M)
-- [ ] **CL-023** Feature-set and external-score ablation (P1, L)
+- [ ] **CL-023** Feature-set and external-score ablation (P1, L) — blocked on CL-005 F1–F3 aggregates; current application-only comparisons do not complete the required matrix
 - [x] **CL-024** Significance tests (P1, M)
 - [x] **CL-025** SHAP global, dependence and stability analysis (P1, L)
 - [x] **CL-026** Fairness audit (P1, M)
@@ -114,7 +115,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ### E5: Security and Access
 
-- [ ] **CL-060** Authentication (P1, M)
+- [x] **CL-060** Authentication (P1, M)
 - [ ] **CL-061** Role-based access control (P1, M)
 - [ ] **CL-062** API keys and rate limiting (P2, M)
 - [ ] **CL-063** Upload limits and CSV sanitization (P1, S)
@@ -152,6 +153,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-07 | Defer CL-027 until after P1 work, including its CL-025 dependency | User selected this sequencing to honor the P0-before-P1 rule |
 | 2026-12-07 | Local CL-001 scaffold created; GitHub publishing paused | User has not created a remote and asked to pause publishing |
 | 2026-12-10 | The applicant form uses 14 selected fields; age and gender are optional | User-selected fields; evaluate separate standard (14-field) and thin-file (13-field) model candidates before API integration |
+| 2026-12-10 | Authentication uses Argon2id, 15-minute access tokens, 30-day rotating refresh sessions and five-failure/15-minute lockouts | CL-060 implementation defaults; refresh credentials are HttpOnly/SameSite=Strict and Secure by default |
 
 ## Open questions
 
@@ -322,6 +324,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-026 is complete: the checksum-verified CL-017 calibrated standard model was compared with a same-parameter XGBoost model refit with gender dropped and age masked, using training-only sigmoid calibration for both. At the fixed 0.5 threshold on the 61,503-row holdout, gender max-minus-min approval/TPR/FPR gaps were 0.75/2.57/0.40 percentage points with sensitive inputs and 0.45/1.21/0.21 points without. Across the EDA's six age bands, the corresponding gaps were 2.13/7.80/1.61 points with sensitive inputs and 3.43/12.14/2.27 points without. Removing the sensitive inputs reduced the gender gaps but increased the age gaps, consistent with possible proxy effects; the result is descriptive, not causal or a legal-compliance conclusion. The 65+ group had 59 actual defaults and zero flagged at this threshold in either model. Gender `XNA` (n=2) remains in group-level output but is excluded from gap summaries by the predeclared 100-applicant minimum. Tables, metadata and the gap plot are under `reports/fairness/v1/`.
 
 - CL-027 is complete: the user-approved 14 form fields were retained exactly, with `DAYS_BIRTH` and `CODE_GENDER` optional. A separate standard candidate uses all 14 fields; its thin-file companion uses 13 and excludes only `EXT_SOURCE_1`. Each variant selected among three XGBoost depths using 3-fold CV on the saved training partition, then received training-only sigmoid calibration and one holdout evaluation. On the 61,503-row holdout, compact standard ROC-AUC/average precision were 0.69099/0.17515 and compact thin-file 0.67650/0.16249; corresponding full-input results were 0.75892/0.25122 (120 inputs) and 0.70352/0.18401 (117 inputs). At threshold 0.5, compact recall was 0.00987 and 0.00282, respectively, versus 0.05579 and 0.01309 for the full-input variants. These single-split results are exploratory and show a substantial performance reduction; they are not independent generalization evidence. Candidate artifacts are isolated in `models/app_input/v1/`, with aggregate reports in `reports/app_input_model/v1/`. Checksums, reload via the backend `ModelLoader`, null age/gender scoring, and provenance passed. The current API models were not replaced; CL-026 did not audit these compact candidates, so they are not ready for deployment.
+
+- CL-060 is complete: added `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` and `GET /auth/me`. Passwords use Argon2id, and new passwords must be at least 10 characters and pass zxcvbn's strength threshold. Access tokens are HS256-signed, expire after 15 minutes and use `AUTH_JWT_SECRET`; opaque refresh tokens expire after 30 days, are stored as hashes, rotate on refresh and are revoked on logout or password change. The refresh cookie is HttpOnly, SameSite=Strict and Secure by default. Hashed account/IP identifiers in `login_throttles` enforce five failures per 15-minute window followed by a 15-minute lockout; login failures share a generic response. Added an environment-driven administrator bootstrap that requires a password change on first use and does not provide public registration. Migration `ee6d9f69fb1a` adds refresh sessions, login throttles and the forced-password-change flag. Eight auth tests cover login, account/IP lockouts, password policy, forced change, refresh rotation/revocation, missing-secret failure and admin bootstrap. Scoring endpoints remain unauthenticated until CL-061; do not expose the API publicly before that access-control work.
 
 ### Template for later weeks
 

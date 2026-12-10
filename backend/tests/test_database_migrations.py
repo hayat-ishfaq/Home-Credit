@@ -22,8 +22,10 @@ class DatabaseMigrationTests(unittest.TestCase):
             "applications",
             "audit_logs",
             "batch_jobs",
+            "login_throttles",
             "model_versions",
             "predictions",
+            "refresh_sessions",
             "settings",
             "users",
         }
@@ -52,6 +54,10 @@ class DatabaseMigrationTests(unittest.TestCase):
                         {"id", "applicant_hash", "submitted_by_user_id", "created_at"},
                         application_columns,
                     )
+                    user_columns = {
+                        column["name"] for column in inspector.get_columns("users")
+                    }
+                    self.assertIn("must_change_password", user_columns)
                 finally:
                     engine.dispose()
 
