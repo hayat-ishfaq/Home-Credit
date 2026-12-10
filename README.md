@@ -8,6 +8,11 @@ platform that presents calibrated risk estimates and plain-language reasons.
 > enter real personal information or use its outputs for real lending decisions.
 > Repository secret handling and reporting guidance are in [SECURITY.md](SECURITY.md).
 
+## Repository
+
+The public source repository is
+[hayat-ishfaq/Home-Credit](https://github.com/hayat-ishfaq/Home-Credit).
+
 ## Project status
 
 Planning documents are in `docs/`. Dataset intake, application-table EDA,

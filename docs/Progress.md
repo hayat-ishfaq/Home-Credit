@@ -5,7 +5,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 **Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 10 December 2026  
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 64 of 72 items (89%)
+**Overall completion:** 65 of 72 items (90%)
 
 ---
 
@@ -21,7 +21,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Area | Done | Total | % | Status |
 |---|---|---|---|---|
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
-| E0: Setup and Data | 3 | 5 | 60% | In progress |
+| E0: Setup and Data | 4 | 5 | 80% | In progress |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
 | E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
@@ -29,13 +29,13 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | E5: Security and Access | 5 | 6 | 83% | In progress |
 | E6: DevOps and Quality | 5 | 5 | 100% | Complete |
 | E7: Research Paper | 4 | 4 | 100% | Complete |
-| **Total** | **64** | **72** | **89%** | |
+| **Total** | **65** | **72** | **90%** | |
 
 ## Next actions
 
 1. CL-023 is blocked under the current application-only data scope: its F1–F3 feature sets depend on CL-005 aggregations from supplementary tables that are not in `data/`.
 2. Complete CL-042 end to end after the API supports the 14-field form and the product defines the lower risk-band cut-off; do not fabricate results or classifications.
-3. Resume GitHub publishing (CL-001) separately; repository hygiene is complete and publishing remains paused until the remote decision is resolved.
+3. CL-001 is complete; the public repository is https://github.com/hayat-ishfaq/Home-Credit and `main` tracks `origin/main`.
 4. CL-070 Dockerfiles and Docker Compose is complete at repository level; runtime Compose startup remains unverified because Docker is unavailable in this environment.
 5. CL-071 deployment remains blocked until a hosting choice is made.
 
@@ -60,7 +60,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 ### E0: Setup and Data
 
-- [ ] **CL-001** Create GitHub repository and folder structure (P0, S)
+- [x] **CL-001** Create GitHub repository and folder structure (P0, S)
 - [x] **CL-002** Download Kaggle data and write the data dictionary (P0, S)
 - [x] **CL-003** Exploratory data analysis notebook (P0, M)
 - [x] **CL-004** Validate the dataset through research papers (P0, S)
@@ -150,6 +150,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | 2026-12-11 | Secret and repository hygiene excludes credentials, databases, private keys and raw data | CL-065 documents safe secret handling and keeps `.env`, key, database and data patterns out of Git and Docker contexts |
 | 2026-12-11 | The research draft uses real saved holdout, calibration, fairness and SHAP artifacts | CL-080 and CL-081 populate the draft and validate the three local bibliography entries; venue formatting remains pending |
 | 2026-12-11 | Docker packaging uses separate PostgreSQL, API and Next.js services | CL-070 is complete in-repository; local container startup could not run because Docker is unavailable |
+| 2026-12-11 | The public GitHub repository is hayat-ishfaq/Home-Credit on branch main | CL-001 is complete; the local main branch tracks origin/main |
 | 2026-12-07 | Base paper is Yang et al. 2025 (Home Credit, SMOTE, 11 models, SHAP) | Same dataset as the lab; clear, fixable weaknesses |
 | 2026-12-07 | Focus on three contributions: leakage-safe re-evaluation, thin-file robustness, explanation stability and fairness; plus calibration and cost thresholds | Focused, defensible, finishable |
 | 2026-12-07 | Product is CreditLens, an analyst web app on a documented API (FastAPI backend, Next.js frontend, PostgreSQL) | Meets lab needs and can grow into a platform |
@@ -365,6 +366,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - CL-082 is complete: [paper/draft.md](../paper/draft.md) includes explicit discussion of calibration, thin-file robustness, significance, fairness and compact-form limitations.
 - CL-083 is complete for draft readiness: [paper/final-review.md](../paper/final-review.md) records the proofread/originality checklist. Final institutional formatting and plagiarism review require the user and venue, and are not represented as completed by this repository.
 - CL-070 is complete at repository level: PostgreSQL, API and production Next.js Dockerfiles plus `docker-compose.yml` are present, with migration-on-start API startup and health checks. Container execution is environment-dependent and Docker is unavailable on this host.
+- CL-001 is complete: the public GitHub repository exists at https://github.com/hayat-ishfaq/Home-Credit and the local `main` branch tracks `origin/main`.
 
 ### Template for later weeks
 
