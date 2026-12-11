@@ -2,7 +2,6 @@
 
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 
-**Owner:** Hayat (Student ID 231994), Air University, Islamabad (FCAI)  
 **Last updated:** 11 December 2026
 **Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
 **Overall completion:** 64 of 71 in-scope items (90%); one item is N/A

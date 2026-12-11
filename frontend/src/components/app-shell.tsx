@@ -100,6 +100,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="main-content" id="main-content">
+          {process.env.NEXT_PUBLIC_STATIC_DEMO === "true" && (
+            <p role="status">Backend offline on this static demo. Sign-in and scoring require the local or Compose deployment.</p>
+          )}
           {children}
         </main>
 

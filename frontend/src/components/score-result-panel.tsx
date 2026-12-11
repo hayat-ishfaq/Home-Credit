@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ScoreResult } from "@/lib/score-types";
 
 type ScoreResultPanelProps = {
@@ -19,16 +20,18 @@ export function ScoreResultPanel({
   result,
   modelVersion,
 }: ScoreResultPanelProps) {
+  const titleId = useId();
+  const reasonsId = useId();
   if (!result) {
     return (
       <section
-        aria-labelledby="score-result-title"
+        aria-labelledby={titleId}
         className="score-result-panel"
       >
         <div className="result-panel-heading">
           <div>
             <p className="eyebrow">RESULT</p>
-            <h2 id="score-result-title">Score result</h2>
+            <h2 id={titleId}>Score result</h2>
           </div>
           <span className="result-state">Waiting</span>
         </div>
@@ -69,14 +72,14 @@ export function ScoreResultPanel({
 
   return (
     <section
-      aria-labelledby="score-result-title"
+      aria-labelledby={titleId}
       aria-live="polite"
       className="score-result-panel"
     >
       <div className="result-panel-heading">
         <div>
           <p className="eyebrow">RESULT</p>
-          <h2 id="score-result-title">Score result</h2>
+          <h2 id={titleId}>Score result</h2>
         </div>
         <span className="result-mode">
           {modelMode}
@@ -123,13 +126,11 @@ export function ScoreResultPanel({
       >
         <span aria-hidden="true">{isHighRisk ? "!" : "i"}</span>
         <strong>
-          {isHighRisk ? "High risk" : "Below decision threshold"}
+          {isHighRisk ? "High risk" : probability < 0.10 ? "Low risk" : "Medium risk"}
         </strong>
       </div>
       <p className="risk-band-note">
-        {isHighRisk
-          ? "Detailed review recommended."
-          : "The lower risk-band cut-off is not defined, so this result is not labeled Low or Medium."}
+        Research display bands: Low below 10%, Medium from 10% to below the decision threshold, High at or above the threshold.
       </p>
 
       <dl className="result-metadata">
@@ -143,8 +144,8 @@ export function ScoreResultPanel({
         </div>
       </dl>
 
-      <section aria-labelledby="score-reasons-title" className="reasons-section">
-        <h3 id="score-reasons-title">What influenced this score</h3>
+      <section aria-labelledby={reasonsId} className="reasons-section">
+        <h3 id={reasonsId}>What influenced this score</h3>
         <p className="reasons-caption">
           Explains the model, not the real-world cause.
         </p>

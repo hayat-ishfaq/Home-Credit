@@ -130,7 +130,7 @@ def set_refresh_cookie(response, token: str) -> None:
         httponly=True,
         secure=_secure_cookie_enabled(),
         samesite="strict",
-        path=REFRESH_COOKIE_PATH,
+        path=os.getenv("REFRESH_COOKIE_PATH", REFRESH_COOKIE_PATH),
     )
 
 
@@ -140,7 +140,7 @@ def clear_refresh_cookie(response) -> None:
         httponly=True,
         secure=_secure_cookie_enabled(),
         samesite="strict",
-        path=REFRESH_COOKIE_PATH,
+        path=os.getenv("REFRESH_COOKIE_PATH", REFRESH_COOKIE_PATH),
     )
 
 

@@ -430,7 +430,7 @@ export default function Home() {
                 <Link
                   aria-label={`View prediction ${item.id}`}
                   className="text-link"
-                  href={`/history/${item.id}`}
+                  href={`/history/detail?id=${item.id}`}
                 >
                   View details <span aria-hidden="true">→</span>
                 </Link>

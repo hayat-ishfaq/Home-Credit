@@ -41,12 +41,17 @@ export async function apiRequest<T>(
   options: ApiRequestOptions = {},
 ): Promise<T> {
   const { accessToken, headers: requestHeaders, ...requestOptions } = options;
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") {
+    throw new ApiError("Backend offline on this static demo.", 503, null);
+  }
   const defaultBaseUrl =
     typeof window === "undefined"
       ? "http://localhost:8000"
       : `${window.location.protocol}//${window.location.hostname}:8000`;
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? defaultBaseUrl;
-  const url = new URL(path.replace(/^\//, ""), `${baseUrl.replace(/\/+$/, "")}/`);
+  const origin = typeof window === "undefined" ? defaultBaseUrl : window.location.origin;
+  const absoluteBase = new URL(baseUrl, origin);
+  const url = new URL(path.replace(/^\//, ""), `${absoluteBase.href.replace(/\/+$/, "")}/`);
   const headers = new Headers(requestHeaders);
 
   headers.set("Accept", "application/json");

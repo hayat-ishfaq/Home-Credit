@@ -27,6 +27,7 @@ from .schemas.score import (
     ScoreInputSchemaResponse,
     ScoreCompareRequest,
     ScoreCompareResponse,
+    FormCompareRequest,
     FormScoreRequest,
     ScoreRequest,
     ScoreResponse,
@@ -286,6 +287,24 @@ def predict_form_applicant(
         return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post(
+    "/predict/compare",
+    response_model=ScoreCompareResponse,
+    dependencies=[require_roles("risk_manager", "analyst", api_key_scope="score")],
+)
+def compare_form_applicant(
+    payload: FormCompareRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> ScoreCompareResponse:
+    applicant = payload.applicant.model_dump()
+    result = form_scoring_service.compare(applicant)
+    record_predictions(session, user, form_model_loader.metadata, applicant,
+                       [result.standard, result.thin_file], "compare")
+    session.commit()
+    return result
 
 
 @app.post(

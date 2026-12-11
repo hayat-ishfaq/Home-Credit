@@ -381,7 +381,7 @@ export default function HistoryPage() {
                             <td>
                               <Link
                                 className="history-record-link"
-                                href={`/history/${item.id}`}
+                                href={`/history/detail?id=${item.id}`}
                               >
                                 {item.id}
                               </Link>

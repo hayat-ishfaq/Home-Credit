@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth, useHydrated } from "@/components/auth-provider";
 import { ApiError, apiRequest } from "@/lib/api-client";
@@ -29,7 +29,7 @@ function getLoadError(error: unknown): string {
 }
 
 export default function HistoryDetailPage() {
-  const { predictionId } = useParams<{ predictionId: string }>();
+  const predictionId = useSearchParams().get("id") ?? "";
   const {
     accessToken,
     user,

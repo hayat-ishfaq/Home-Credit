@@ -144,6 +144,11 @@ class FormScoreRequest(BaseModel):
     applicant: FormApplicant
 
 
+class FormCompareRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    applicant: FormApplicant
+
+
 class ScoreInputSchemaResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

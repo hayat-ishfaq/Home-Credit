@@ -196,6 +196,23 @@ class ScoreEndpointTests(unittest.TestCase):
         )
         self.assertEqual(unauthenticated.status_code, 401)
 
+    def test_compact_comparison_permissions_and_matched_scores(self):
+        applicant = self.form_applicant()
+        for path in ["/predict", "/predict/compare"]:
+            response = self.client.post(path, json={"applicant": applicant},
+                                        headers=self.authorization("admin"))
+            self.assertEqual(response.status_code, 403)
+        headers = self.authorization("risk_manager")
+        response = self.client.post("/predict/compare", json={"applicant": applicant}, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        for variant, score in response.json().items():
+            single = self.client.post("/predict", headers=headers,
+                                      json={"variant": variant, "applicant": applicant})
+            self.assertEqual(single.json(), score)
+        with self.session_factory() as session:
+            records = session.scalars(select(Prediction).where(Prediction.source == "compare")).all()
+            self.assertEqual({r.variant for r in records}, {"standard", "thin_file"})
+
     def test_score_rejects_extra_top_level_fields(self):
         response = self.client.post(
             "/score",
