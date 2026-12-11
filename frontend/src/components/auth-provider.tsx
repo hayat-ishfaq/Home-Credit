@@ -31,6 +31,7 @@ type AuthContextValue = {
   isLoading: boolean;
   sessionError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   changePassword: (
     currentPassword: string,
@@ -147,6 +148,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionError(null);
   }, []);
 
+  const signUp = useCallback(async (email: string, password: string) => {
+    const token = await apiRequest<TokenResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    const currentUser = await getUser(token.access_token);
+    setAccessToken(token.access_token);
+    setUser(currentUser);
+    setSessionError(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await apiRequest<void>("/auth/logout", { method: "POST" });
@@ -183,6 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         sessionError,
         signIn,
+        signUp,
         signOut,
         changePassword,
         refreshSession,

@@ -15,7 +15,7 @@ from backend.app.db import Base
 from backend.app.db.models import AuditLog, LoginThrottle, RefreshSession, User
 from backend.app.db.session import get_session
 from backend.app.main import app
-from backend.app.security.auth import hash_password
+from backend.app.security.auth import REFRESH_COOKIE_NAME, hash_password
 from backend.app.security.bootstrap_admin import create_initial_admin
 
 
@@ -289,6 +289,43 @@ class AuthenticationEndpointTests(unittest.TestCase):
             self.assertEqual(admin.role, "admin")
             self.assertTrue(admin.must_change_password)
             self.assertNotEqual(admin.password_hash, "Initial-Admin-Phrase!2026")
+
+    def test_register_creates_analyst_account_and_rejects_duplicates_or_weak_passwords(self) -> None:
+        weak = self.client.post(
+            "/auth/register",
+            json={"email": "newuser@example.test", "password": "Password123"},
+        )
+        self.assertEqual(weak.status_code, 422)
+
+        created = self.client.post(
+            "/auth/register",
+            json={
+                "email": "New.User@example.test",
+                "password": "Unique-Research-Phrase!2026",
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        body = created.json()
+        self.assertIn("access_token", body)
+        self.assertFalse(body["must_change_password"])
+        self.assertIn(REFRESH_COOKIE_NAME, created.cookies)
+
+        me = self.client.get(
+            "/auth/me",
+            headers={"Authorization": f"Bearer {body['access_token']}"},
+        )
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()["email"], "new.user@example.test")
+        self.assertEqual(me.json()["role"], "analyst")
+
+        duplicate = self.client.post(
+            "/auth/register",
+            json={
+                "email": "new.user@example.test",
+                "password": "Another-Unique-Phrase!2026",
+            },
+        )
+        self.assertEqual(duplicate.status_code, 409)
 
 
 if __name__ == "__main__":

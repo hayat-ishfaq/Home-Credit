@@ -13,6 +13,7 @@ from backend.app.schemas.auth import (
     AuthenticatedUserResponse,
     ChangePasswordRequest,
     LoginRequest,
+    RegisterRequest,
     TokenResponse,
 )
 from backend.app.security.auth import (
@@ -62,6 +63,79 @@ def _invalid_credentials() -> HTTPException:
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid email or password.",
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[public_endpoint()],
+)
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_session),
+) -> TokenResponse:
+    """Create an analyst account and issue an initial session."""
+    try:
+        _jwt_secret()
+    except RuntimeError as exc:
+        raise _auth_not_configured() from exc
+
+    email = normalize_email(payload.email)
+    if (
+        "@" not in email
+        or any(character.isspace() for character in email)
+        or "." not in email.split("@", 1)[1]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Enter a valid email address.",
+        )
+
+    try:
+        validate_password(payload.password, email=email)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    existing = session.scalar(select(User).where(User.email == email))
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+
+    now = _now_utc()
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        role="analyst",
+        is_active=True,
+        must_change_password=False,
+    )
+    session.add(user)
+    session.flush()
+    refresh_token = create_refresh_token(session, user, now)
+    access_token, expires_in = mint_access_token(user, now)
+    record_audit_event(
+        session,
+        request,
+        action="auth.register.succeeded",
+        target=str(user.id),
+        user_id=user.id,
+        details={"role": user.role},
+    )
+    session.commit()
+    set_refresh_cookie(response, refresh_token)
+    return TokenResponse(
+        access_token=access_token,
+        expires_in=expires_in,
+        must_change_password=user.must_change_password,
     )
 
 
