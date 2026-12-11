@@ -265,10 +265,23 @@ and average precision 0.1752. The 13-field thin candidate achieved ROC-AUC
 0.6765 and average precision 0.1625. Both are substantially below the full-input
 calibrated models.
 
-These candidates are not active API artifacts and are not fairness-audited
-for this compact feature set. The age and gender columns are optional in the
-candidate form, and no application result or risk band should be claimed before
-integration and separate validation.
+Both candidates power the research form. At the fixed 0.5 threshold the standard
+candidate's gender-group TPR gap was 1.23 percentage points and its age-band gap
+was 2.14 points. The thin-file gaps were 0.25 and 0.43 points. Each gap is the
+maximum minus minimum across groups with at least 100 applicants and a defined
+rate. Recall was very low across groups, which limits interpretation of the
+small gaps. These descriptive results do not establish suitability for lending.
+
+The training-fold permutation ranking identified EXT_SOURCE_3 as the strongest
+predictor by mean average-precision loss. A depth-one tree split at 0.314694
+and achieved ROC-AUC 0.58954 and AP 0.10888 using leaf default frequencies.
+Removing that field and refitting the full calibrated pipeline lowered ROC-AUC
+from 0.75892 to 0.73342 and AP from 0.25122 to 0.22396. Removing all external
+scores yielded 0.70352 and 0.18401 with the saved thin-file pipeline. The compact
+standard and thin models use their separately selected parameters, so feature-set
+comparisons include training differences. All six evaluations use the same holdout.
+
+![Application-only feature comparison](../reports/application_ablations/v1/holdout_comparison.png)
 
 Artifact:
 [compact-form holdout metrics](../reports/app_input_model/v1/app_input_holdout_metrics.json).
@@ -310,7 +323,7 @@ and public-dataset constraints limit causal and policy conclusions.
    be interpreted as independent holdout evidence.
 3. The 0.5 threshold is not a claimed lending operating point.
 4. Cost ratios and threshold sweeps are illustrative and not real costs.
-5. Compact form candidates are not deployed or fully fairness-audited.
+5. Compact candidates have a descriptive single-split fairness audit and remain research-only.
 6. Supplementary application tables were not used in the current application-only
    scope.
 7. Gender and age are sensitive attributes and are not sufficient for a legal

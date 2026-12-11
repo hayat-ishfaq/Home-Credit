@@ -3,8 +3,8 @@
 Track overall development of the Home Credit default-risk lab, research paper and CreditLens web app.
 
 **Last updated:** 11 December 2026
-**Current phase:** E1 Modeling complete; E2 research experiments in progress; E3 API complete; E4 Frontend in progress
-**Overall completion:** 64 of 71 in-scope items (90%); one item is N/A
+**Current phase:** Application-only research and compact scoring verified; public frontend is static
+**Overall completion:** 67 of 71 in-scope items (94%); one item is N/A
 
 ---
 
@@ -23,21 +23,20 @@ Track overall development of the Home Credit default-risk lab, research paper an
 | Phase 0: Planning and documents | 12 | 14 | 86% | In progress |
 | E0: Setup and Data | 4 | 4 | 100% | Complete |
 | E1: Modeling (Lab Core) | 9 | 9 | 100% | Complete |
-| E2: Research Experiments | 6 | 8 | 75% | In progress |
+| E2: Research Experiments | 7 | 8 | 88% | In progress |
 | E3: Backend and API | 10 | 10 | 100% | Complete |
-| E4: Frontend | 9 | 11 | 82% | In progress |
-| E5: Security and Access | 5 | 6 | 83% | In progress |
-| E6: DevOps and Quality | 5 | 5 | 100% | Complete |
+| E4: Frontend | 11 | 11 | 100% | Complete |
+| E5: Security and Access | 6 | 6 | 100% | Complete |
+| E6: DevOps and Quality | 4 | 5 | 80% | Static demo only |
 | E7: Research Paper | 4 | 4 | 100% | Complete |
-| **Total** | **64** | **71** | **90%** | One ticket is N/A |
+| **Total** | **67** | **71** | **94%** | One ticket is N/A |
 
 ## Next actions
 
-1. Complete CL-023 as an application-only feature-set and external-score ablation; supplementary-table aggregates are outside the professor-approved scope.
-2. Complete CL-042 end to end by defining the lower risk-band cut-off and verifying the integrated form/API result flow; keep the compact candidate's separate fairness audit outstanding before any deployment beyond the research demo.
-3. CL-001 is complete; the public repository is https://github.com/hayat-ishfaq/Home-Credit and `main` tracks `origin/main`.
-4. CL-070 Dockerfiles and Docker Compose is complete at repository level; runtime Compose startup remains unverified because Docker is unavailable in this environment.
-5. CL-071 deployment remains blocked until a hosting choice is made.
+The application-only feature experiments, compact fairness audit, scoring form,
+and comparison view are complete. Exact base-paper replication remains limited
+by the paper's undisclosed settings. Pages hosts the offline frontend. CL-071's
+original public scoring criterion would require a hosted API.
 
 ## Checklists
 
@@ -83,7 +82,7 @@ Track overall development of the Home Credit default-risk lab, research paper an
 - [x] **CL-020** Leakage-safe benchmark of extended models (P1, L)
 - [ ] **CL-021** Replicate the base paper setup (P1, M) — exact replication is not supported by the paper's undisclosed split, seed, preprocessing details and most hyperparameters; the prior SMOTE-before-split run is explicitly not a faithful or leakage-safe replication
 - [x] **CL-022** Imbalance handling comparison (P2, M)
-- [ ] **CL-023** Application-only feature-set and external-score ablation (P1, L) — complete the ablation using `application_train.csv`; no supplementary-table aggregates are in scope
+- [x] **CL-023** Application-only feature-set and external-score ablation (P1, L) — complete the ablation using `application_train.csv`; no supplementary-table aggregates are in scope
 - [x] **CL-024** Significance tests (P1, M)
 - [x] **CL-025** SHAP global, dependence and stability analysis (P1, L)
 - [x] **CL-026** Fairness audit (P1, M)
@@ -106,8 +105,8 @@ Track overall development of the Home Credit default-risk lab, research paper an
 
 - [x] **CL-040** Next.js project, layout and design tokens (P0, M)
 - [x] **CL-041** Score Applicant form with validation (P0, M)
-- [ ] **CL-042** Result panel (P0, M)
-- [ ] **CL-043** Thin-file switch and compare view (P0, M)
+- [x] **CL-042** Result panel (P0, M)
+- [x] **CL-043** Thin-file switch and compare view (P0, M)
 - [x] **CL-044** Batch upload screen (P1, M)
 - [x] **CL-045** History list and detail (P1, M)
 - [x] **CL-046** Cost and threshold screen (P1, M)
@@ -173,10 +172,10 @@ Track overall development of the Home Credit default-risk lab, research paper an
 ## Open questions
 
 - [ ] Real deadlines for the lab submission and the paper draft?
-- [ ] Hosting choice for the demo (Render, Railway, other)?
+- [x] GitHub Pages for the static research interface.
 - [ ] Target venue or template for the paper (course report, IEEE format, other)?
-- [ ] Resume GitHub publishing and choose a remote URL and visibility.
-- [ ] Review/redact personal identifiers in planning documents before any GitHub push.
+- [x] Publish the public repository on GitHub.
+- [x] Redact personal identifiers from the current planning documents.
 
 ## CL-004 Literature check (complete)
 

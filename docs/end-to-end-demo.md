@@ -50,8 +50,8 @@ system.
    displays the actual backend probability and SHAP reasons.
 5. Explain that this is a separate compact research candidate, not the active
    full-input model. Its holdout ROC-AUC/average precision were 0.691/0.175,
-   compared with 0.759/0.251 for the full-input model, and its own fairness
-   audit remains outstanding. Do not use the output for real lending decisions.
+   compared with 0.759/0.251 for the full-input model, and its separate fairness
+   audit found low recall across groups. Do not use the output for real lending decisions.
 6. If the API is stopped, confirm that the page shows an explicit backend-
    unavailable error instead of a score.
 
@@ -66,8 +66,8 @@ network panel and are not fabricated by the frontend.
 ## 3. Thin-file mode
 
 1. `POST /predict` accepts `standard` and `thin_file` form-candidate variants.
-2. The score page currently submits the standard variant; a user-facing
-   thin-file comparison is still pending.
+2. Select Thin-file to disable the external score. Select Compare both modes
+   to view both probabilities, reasons and the percentage-point difference.
 3. `POST /score/compare` remains reserved for the active full-input models.
 
 ## 4. Batch scoring

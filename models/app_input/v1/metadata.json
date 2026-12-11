@@ -27,7 +27,7 @@
     "CODE_GENDER"
   ],
   "not_integrated_into_current_api": false,
-  "fairness_audit_status": "CL-026 evaluated the full-input artifacts; compact variants need a separate fairness evaluation before deployment.",
+  "fairness_audit_status": "Separate holdout audit at threshold 0.5 for both compact variants: reports/application_ablations/v1/compact_group_rates.csv and compact_group_gaps.csv. Research use only.",
   "variants": {
     "standard": {
       "model": "xgboost",

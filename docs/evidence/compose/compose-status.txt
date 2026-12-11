@@ -1,0 +1,4 @@
+NAME                IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+home-credit-api-1   home-credit-api      "sh -c 'alembic upgr…"   api       23 seconds ago   Up 16 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+home-credit-db-1    postgres:17-alpine   "docker-entrypoint.s…"   db        31 seconds ago   Up 22 seconds (healthy)   5432/tcp
+home-credit-web-1   home-credit-web      "docker-entrypoint.s…"   web       23 seconds ago   Up 10 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp

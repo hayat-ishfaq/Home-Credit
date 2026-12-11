@@ -21,8 +21,7 @@ artifacts, calibration, threshold analysis, SHAP stability analysis, and the
 gender/age fairness audit are complete. CL-027's compact form-model candidates
 are exposed through a separate research-only `POST /predict` endpoint for the
 14-field form. Their holdout metrics are lower than the full-input models, and
-they need a separate fairness audit before any deployment beyond this local
-research demo. The backend API core is in place; see
+their separate holdout audit found low default recall across demographic groups. The backend API core is in place; see
 [docs/Progress.md](docs/Progress.md) for remaining work.
 
 ## Data
@@ -232,11 +231,10 @@ model information, fairness, prediction history, cost and threshold settings,
 batch scoring, and applicant scoring. The score page submits its validated
 14-field form to `POST /predict`, displays the returned probability and
 explanations, and shows an explicit backend-unavailable error when the API
-cannot be reached. The synthetic sample is for demonstration only. The compact
-candidate performed below the full-input model in holdout evaluation and has
-not received its own fairness audit; do not use it for real lending decisions.
-No sample score is fabricated, and Low/Medium risk bands await a defined lower
-cut-off.
+cannot be reached. The synthetic sample is for demonstration only. The comparison view scores both compact variants on the same applicant. Display bands
+are Low below 10%, Medium from 10% to below 50%, and High from 50%. The 10%
+boundary is a research display choice. Both candidates remain research-only.
+
 Batch templates use the selected active model's exact input schema; the browser
 validates CSV files up to 5 MB and the API's 100-row limit before an explicit
 scoring action. Invalid rows are excluded and reported, and downloaded CSV
@@ -388,13 +386,15 @@ Next.js frontend:
 ```powershell
 Copy-Item .env.example .env
 # Replace POSTGRES_PASSWORD and AUTH_JWT_SECRET with deployment secrets.
-docker compose up --build
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
+Invoke-RestMethod http://localhost:3000/api/health
 ```
 
 The API container applies Alembic migrations before starting Uvicorn. The
 browser UI is available at `http://localhost:3000`, and the API at
-`http://localhost:8000`. Set `NEXT_PUBLIC_API_BASE_URL` to the browser-reachable
-API origin before building the frontend.
+`http://localhost:8000`. Compose routes browser requests through the same-origin `/api` proxy.
 
 ## Automated quality checks
 
@@ -430,8 +430,7 @@ confusion counts from the saved holdout sweep; it does not expose
 applicant-level predictions. The CL-046 screen explores illustrative unit cost
 per applicant across the threshold grid and lets Risk Managers save a threshold
 and cost ratio. It does not recommend an optimal threshold or convert the unit
-cost assumptions to real financial costs. A separate lower risk-band cut-off
-and API-key client access (CL-062) remain future work. Keep the API private
+cost assumptions to real financial costs. Compact-form bands use the fixed display policy above. Keep the API private
 until the remaining controls and deployment security are complete.
 
 ## Model files
@@ -441,9 +440,8 @@ from an untrusted source. Model files, shared metadata and checksums are saved
 under `models/v1/`; the active pipelines are calibrated by the CL-017 script.
 The evaluation summaries are in `reports/model_selection/v1/`. CL-027
 candidate artifacts are separate under `models/app_input/v1/`, with aggregate
-evaluation and provenance reports under `reports/app_input_model/v1/`. They
-must not be treated as active API models until separately integrated and
-fairness-audited.
+evaluation and provenance reports under `reports/app_input_model/v1/`. The form endpoint loads this separate family. The compact audit is in
+`reports/application_ablations/v1/`.
 
 ## Research using the Home Credit dataset
 
@@ -480,3 +478,20 @@ in `paper/references.bib`. The reference validation status is documented in
 [paper/references-check.md](paper/references-check.md). The draft remains subject
 to venue formatting, discussion and final proofread tickets.
 The final review checklist is [paper/final-review.md](paper/final-review.md).
+
+## Application-only experiments and demo evidence
+
+Run `python -m src.ml.application_ablations` from the repository root with the pinned
+dependencies and approved training CSV. The script checks the source, split and model
+checksums. It fits the single-feature rule and the removal model on the original
+training partition. The unlabeled application test file is unnecessary for evaluation.
+
+- [Holdout results](reports/application_ablations/v1/results.json)
+- [Compact group rates](reports/application_ablations/v1/compact_group_rates.csv) and [group gaps](reports/application_ablations/v1/compact_group_gaps.csv)
+- [Local scoring screenshot](docs/screenshots/applicant-comparison.png)
+- [Compose and deployment evidence](docs/verification.md)
+- [GitHub Pages demo](https://hayat-ishfaq.github.io/Home-Credit/)
+
+The Pages export serves the interface at the repository base path and displays its
+offline status. Authenticated scoring runs locally and through Docker Compose.
+Quality workflow runs attach Compose status, proxy health and a browser screenshot.
