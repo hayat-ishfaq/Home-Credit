@@ -8,6 +8,16 @@ permissions:
   contents: read
 
 jobs:
+  containers:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: disposable-ci-password
+      AUTH_JWT_SECRET: disposable-ci-secret-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build
+
   backend:
     runs-on: ubuntu-latest
     env:
